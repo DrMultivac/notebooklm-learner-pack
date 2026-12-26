@@ -1,0 +1,234 @@
+{
+  "schema": 2,
+  "title": "Learn the telescope loan policy",
+  "brand": "Learner Pack sample",
+  "subtitle": "Three short steps, about 15 minutes. Every fact here is invented so the example can be tested.",
+  "learner": {
+    "who": "New library volunteer",
+    "minutes_available": 20
+  },
+  "objectives": [
+    {
+      "id": "rules",
+      "text": "Explain how long a loan lasts and when it can be renewed."
+    },
+    {
+      "id": "late",
+      "text": "Say what the late-return count is for."
+    }
+  ],
+  "setup": [
+    "Create a notebook.",
+    "Add both files from the sources folder.",
+    "Run the source check, then follow the steps."
+  ],
+  "path_title": "Your three steps",
+  "path_lead": "Times are estimates, and don’t include generation.",
+  "library_lead": "One optional prompt.",
+  "default_audience": "newbie",
+  "audiences": {
+    "newbie": {
+      "name": "New volunteer",
+      "all": "Write for a new volunteer. Define any library term."
+    },
+    "staff": {
+      "name": "Experienced staff",
+      "all": "Write for experienced staff. Focus on what changed."
+    }
+  },
+  "guards": {
+    "late": "The late-return count helps the library plan purchases. It does not limit any person’s borrowing."
+  },
+  "rule": "Use only this notebook’s sources. The adopted policy controls over the staff guide. Cite the section. If sources disagree, quote both. Write “not stated in the sources” when an answer is missing.",
+  "formats": {
+    "pretest": "Use only this notebook’s sources.",
+    "infographic": "Format: one 16:9 infographic with no more than 40 words.",
+    "quiz": "Format: a quiz with a one-sentence explanation and a citation for each answer."
+  },
+  "source_check": "List each source with its version and date. Quote what each says about the loan period, and say which one controls.",
+  "core": [
+    {
+      "id": "S1",
+      "kind": "pretest",
+      "format": "Chat",
+      "title": "Guess first",
+      "minutes": 3,
+      "sitting": "Today · about 8 minutes",
+      "objectives": [
+        "rules"
+      ],
+      "why": "See what you already expect.",
+      "core": "Ask me three questions about borrowing a telescope, one at a time. Then correct my answers with citations.",
+      "claims": [
+        "period",
+        "renew"
+      ],
+      "guards": [],
+      "after": "Write down what surprised you.",
+      "recall": false
+    },
+    {
+      "id": "S2",
+      "kind": "infographic",
+      "format": "Infographic",
+      "title": "One loan, start to finish",
+      "minutes": 5,
+      "sitting": "Today · about 8 minutes",
+      "objectives": [
+        "rules",
+        "late"
+      ],
+      "why": "See the rules in order.",
+      "core": "Show a telescope loan as a timeline: borrowed, 14 days, and one possible renewal if nobody else has requested it. Add a separate note on the late-return count.",
+      "claims": [
+        "period",
+        "renew",
+        "late"
+      ],
+      "guards": [
+        "late"
+      ],
+      "after": "Say when a renewal is allowed.",
+      "answer": "Once, if no other cardholder has requested the telescope."
+    },
+    {
+      "id": "S3",
+      "kind": "quiz",
+      "format": "Quiz",
+      "title": "Quick recall",
+      "minutes": 7,
+      "sitting": "In two or three days · about 7 minutes",
+      "objectives": [
+        "rules",
+        "late"
+      ],
+      "why": "Recall it after a break.",
+      "delay_days": 2,
+      "core": "Write five mixed questions on the loan period, renewal and the late-return count. Include one on which source controls.",
+      "claims": [
+        "period",
+        "renew",
+        "late"
+      ],
+      "guards": [
+        "late"
+      ],
+      "after": "Reread the section for anything you missed.",
+      "recall": false
+    }
+  ],
+  "library": [
+    {
+      "need": "Train others",
+      "items": [
+        {
+          "id": "L1",
+          "kind": "infographic",
+          "format": "Infographic",
+          "title": "Old guide and new policy",
+          "minutes": 5,
+          "use_when": "Staff still quote the older guide.",
+          "core": "Compare the 10 days in the staff guide with the 14 days in the adopted policy. Say which controls.",
+          "claims": [
+            "period",
+            "old"
+          ],
+          "guards": []
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "title": "10 days or 14?",
+      "status": "Follow the policy",
+      "text": "The older staff guide says 10 days. The adopted policy says 14.",
+      "claims": [
+        "old",
+        "period"
+      ]
+    }
+  ],
+  "review": {
+    "steps": [
+      "Check the whole output, not a few frames: every slide, all of the narration, and everything on screen.",
+      "Match every number, label, arrow and spoken claim to a section. In a video, check that the narration and the screen agree.",
+      "Record who checked it, when, and anything that wasn’t checked."
+    ],
+    "prompt": "Review this output against the attached sources. List every claim it makes or implies in words, numbers, pictures or narration, with its timestamp or slide and the exact passage. Mark each one supported, unsupported or implied. For a video, also list each place where the narration and the screen disagree. Say which parts you could not see or hear, and do not guess what they contain."
+  },
+  "sources": [
+    {
+      "id": "policy",
+      "short": "Loan policy",
+      "title": "Equipment Loan Policy",
+      "file": "loan-policy-2027.txt",
+      "url": "sources/loan-policy-2027.txt",
+      "version": "2.0",
+      "date": "Nov 2, 2026; effective Jan 1, 2027",
+      "status": "Current",
+      "tier": "1 Policy",
+      "checked": "Dec 26, 2026"
+    },
+    {
+      "id": "guide",
+      "short": "Staff guide",
+      "title": "Staff Guide",
+      "file": "staff-guide-2026.txt",
+      "url": "sources/staff-guide-2026.txt",
+      "version": "1.3",
+      "date": "Oct 2026",
+      "status": "Older",
+      "tier": "4 Guidance",
+      "checked": "Dec 26, 2026"
+    }
+  ],
+  "claims": [
+    {
+      "id": "period",
+      "claim": "A loan lasts 14 days.",
+      "source": "policy",
+      "section": "Section 1",
+      "quote": "A cardholder may borrow one telescope for 14 days."
+    },
+    {
+      "id": "renew",
+      "claim": "One renewal is allowed if nobody else has asked.",
+      "source": "policy",
+      "section": "Section 2",
+      "quote": "A loan may be renewed once if no other cardholder has requested the telescope."
+    },
+    {
+      "id": "late",
+      "claim": "The late count is for planning and limits no one.",
+      "source": "policy",
+      "section": "Section 3",
+      "quote": "The count is used to plan purchases. It does not limit any person's borrowing."
+    },
+    {
+      "id": "old",
+      "claim": "The older guide says 10 days.",
+      "source": "guide",
+      "section": "Telescopes",
+      "quote": "Telescopes go out for 10 days."
+    }
+  ],
+  "audit_note": "Every passage was matched to its file. The library and its rules are invented.",
+  "footer": [
+    "Sample content for testing."
+  ],
+  "theme": {
+    "css": {
+      "main": "#2546c4",
+      "deep": "#152766",
+      "ink": "#141a33",
+      "soft": "#4d5575",
+      "link": "#2546c4",
+      "accent": "#ffc845",
+      "line": "#d5daea",
+      "tint": "#f1f4fc",
+      "body": "system-ui,sans-serif",
+      "display": "system-ui,sans-serif"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Brand Voices — Visual + Verbal Specs Per Brand
 
-Every Learner Pack renders in a specific brand's voice. This file maps each supported brand to its CSS color variables, typography, voice card content, and the `OUTRO` voice-line injected into every prompt.
+Every Learner Pack renders in a specific brand's voice. This file gives each supported brand's colors, type, voice and the line added to its prompts.
 
 For richer brand treatment, also consult the corresponding branding skill (`techy-surgeon-branding`, `duke-health-branding`, `revelai-modern-enterprise`, `revelai-branding`).
 
@@ -8,26 +8,13 @@ For richer brand treatment, also consult the corresponding branding skill (`tech
 
 ## Techy Surgeon
 
-**Colors (CSS variables):**
-```css
---navy-dark: #1A2D42;
---navy: #2C4356;
---teal: #5BA8C9;
---teal-pale: #D4EEF7;
---cream: #F7F3ED;
-```
+**Colors:** violet `#7b32cc`, deep violet `#2a1470`, ink `#17104a`, blue `#2c55e6`, green `#1f8a68`, coral `#ff7a6b`, gold `#f4b52a`, white background. No beige or cream backgrounds.
 
-**Typography:** Cormorant Garamond (serif display) + Source Sans Pro (sans body) + JetBrains Mono (prompt text).
+**Typography:** Space Grotesk for headings and Source Sans 3 for text. Embed fonts for offline use, or fall back to system fonts.
 
-**Header gradient:** `linear-gradient(135deg, #1A2D42, #2C4356)`
+**Voice:** An academic surgeon and builder speaking to clinicians, operators and policy leaders. Analytical, warm and direct. Short sentences, real numbers with sources, no dramatic openings.
 
-**Voice card:**
-- **Who:** "An academic clinician-entrepreneur speaking to healthcare operators, surgeons, policy leaders, and technologists."
-- **Tone:** "Analytical, operator-focused, direct. Systems thinking. Grounded in primary sources. No dramatic openings or gravitas framing."
-- **Signature move:** "Translate policy or research into operational implications — what changes for the people doing the work."
-- **Avoid:** "Sales energy. Hyperbole. Unsupported generalizations."
-
-**OUTRO voice-line for each prompt:** "Voice: Techy Surgeon — analytical, direct, no dramatic framing."
+**Line for each format:** "Voice: analytical and direct."
 
 ---
 
@@ -53,7 +40,7 @@ For richer brand treatment, also consult the corresponding branding skill (`tech
 - **Signature move:** "Connect local evidence and delivery science to national policy debates, and vice versa."
 - **Avoid:** "Advocacy without evidence. Sales register. Overclaiming impact."
 
-**OUTRO voice-line for each prompt:** "Voice: Duke Health — academic, rigorous, policy-grounded."
+**Line for each format:** "Voice: Duke Health — academic, rigorous, policy-grounded."
 
 ---
 
@@ -80,7 +67,7 @@ For richer brand treatment, also consult the corresponding branding skill (`tech
 - **Signature move:** "Connect policy or market dynamics to specific operational and product implications at the health system level."
 - **Avoid:** "Sales energy. Vague capability claims. Jargon without substance."
 
-**OUTRO voice-line for each prompt:** "Voice: RevelAi Modern Enterprise — operator-focused, enterprise-grade, product-forward."
+**Line for each format:** "Voice: RevelAi Modern Enterprise — operator-focused, enterprise-grade, product-forward."
 
 ---
 
@@ -90,23 +77,10 @@ If the user specifies a brand not in this reference, ask for:
 1. Two to four brand colors (primary dark, primary accent, pale/highlight, background)
 2. Typography pairing
 3. A 3-4 line voice description (who / tone / signature move / avoid)
-4. A one-line `OUTRO` voice-line to inject into prompts
+4. A one-line voice instruction for prompts
 
 Fall back gracefully — a Pack with a generic dark-blue + neutral-gray palette and a clean Inter stack still produces a usable artifact.
 
----
+## Using a brand in a pack
 
-## OUTRO Block Template
-
-The HTML JavaScript uses an `OUTRO` object keyed by asset type. Customize the voice-line per brand, but keep the format directive consistent:
-
-```js
-const OUTRO = {
-  infographic: "[BRAND_VOICE_LINE] Output as a single copy-paste prompt I can paste into Napkin or Ideogram.",
-  deck: "[BRAND_VOICE_LINE] For each slide: title, 3–5 bullets, one-line speaker note.",
-  audio: "[BRAND_VOICE_LINE] Open with what the topic is and who it affects. No small talk, no gravitas.",
-  video: "[BRAND_VOICE_LINE] Scene-by-scene: visual description + narration + any on-screen text."
-};
-```
-
-Swap `[BRAND_VOICE_LINE]` for the brand-specific line from above.
+Put colors and fonts in `theme.css` in pack.json: `main`, `deep`, `ink`, `soft`, `link`, `accent`, `line`, `tint`, `body`, `display`. White text must be readable on `main` and `deep`. Put the voice line in `formats`. With no brand, use the sample pack's plain blue theme.

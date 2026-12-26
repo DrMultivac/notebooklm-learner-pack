@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title></title>
+<style>/*FONTS*/
+*{box-sizing:border-box;margin:0}:root{/*THEME*/}
+body{font:400 17px/1.5 var(--body);color:var(--ink);background:#fff}a{color:var(--link)}
+.in{max-width:1000px;margin:auto;padding:0 28px}header{background:var(--main);color:#fff}header .in{padding-top:26px}header img{height:32px;display:block}
+h1,h2,h3,button,select,summary,.n,.m{font-family:var(--display)}h1{font-size:clamp(36px,5.4vw,60px);line-height:1.04;letter-spacing:-.03em;padding-top:30px;max-width:820px}header p{font-size:20px;max-width:700px;padding:12px 0 30px}
+.hero{aspect-ratio:1456/420;background-size:cover;background-position:50% 100%}
+section{padding:44px 0}h2{font-size:29px;line-height:1.15;letter-spacing:-.02em;margin-bottom:12px}.lead{max-width:680px;margin-bottom:20px}ul,ol{padding-left:22px}li{margin-bottom:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+button,select{font-size:15px;font-weight:500;border:1px solid var(--deep);background:#fff;color:var(--ink);padding:9px 14px;border-radius:6px;min-height:42px;cursor:pointer}button.go{background:var(--deep);color:#fff}button:hover{filter:brightness(1.15)}:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.aud{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 22px}
+.step{display:grid;grid-template-columns:56px 1fr;gap:18px;padding:24px 0;border-top:1px solid var(--line)}.n{font-weight:700;font-size:34px;color:var(--main);line-height:1}.step h3,.lib h3{font-size:21px;line-height:1.25}
+.m{font-size:14px;color:var(--soft);margin-bottom:3px}.after{border-left:4px solid var(--accent);padding-left:14px;margin:12px 0}.after details{border:0!important}.after summary{font-size:16px;padding:8px 0}.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.sit{font:700 16px var(--display);background:var(--tint);padding:9px 14px;border-radius:6px;margin-top:20px}.sit+.step{border-top:0}
+pre{font:400 15.5px/1.5 var(--body);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--tint);border-radius:6px;padding:14px 16px;margin-top:12px}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:700;font-size:18px;padding:15px 0}.lib{padding:16px 0 20px;border-top:1px solid var(--line)}.lib p{max-width:760px}
+.dark{background:var(--deep);color:#fff}.dark button.go{background:var(--accent);color:var(--ink);border-color:var(--accent)}.dark pre{background:rgba(255,255,255,.12)}
+.tw{overflow-x:auto;padding-bottom:18px}table{border-collapse:collapse;width:100%;min-width:620px;font-size:16px}th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}.src{font-size:15px;color:var(--soft)}
+footer{background:var(--deep);color:#fff;padding:28px 0;font-size:15.5px}
+@media(max-width:700px){.in{padding:0 18px}.two{grid-template-columns:1fr;gap:26px}.step{grid-template-columns:36px 1fr;gap:10px}.n{font-size:26px}}
+</style></head><body>
+<header><div class="in" id="H"></div><div class="hero" id="HERO" hidden></div></header>
+<main><section><div class="in two" id="INTRO"></div></section>
+<section class="dark"><div class="in"><h2>Before you start: check the sources</h2><p class="lead">Paste this into the notebook chat once your sources are loaded. About 5 minutes.</p><div id="CHECK"></div></div></section>
+<section><div class="in"><h2 id="PT"></h2><p class="lead" id="PL"></p><div class="aud"><label for="A">Written for</label><select id="A"></select></div><div id="CORE"></div></div></section>
+<section style="background:var(--tint)"><div class="in"><h2>What the sources leave open</h2><p class="lead">Don’t let the notebook settle these for you.</p><div id="OPEN"></div></div></section>
+<section id="LS"><div class="in"><h2>Go further, only if you need it</h2><p class="lead" id="LL"></p><div id="LIB"></div></div></section>
+<section class="dark"><div class="in"><h2>Before you share anything the notebook makes</h2><div id="REVIEW"></div></div></section>
+<section><div class="in"><h2>Sources and passages</h2><div id="SRC"></div></div></section></main>
+<footer><div class="in" id="F"></div></footer>
+<script>
+const P=/*DATA*/;
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const add=(p,...k)=>(p.append(...k.filter(Boolean)),p);
+let lens=P.default_audience;
+/*COMPOSE*/
+async function copy(b,t){const o=b.dataset.o||(b.dataset.o=b.textContent);let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=el('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove();b.focus()}b.textContent=ok?'Copied':'Open the prompt and copy it by hand';setTimeout(()=>b.textContent=o,1600)}
+function prompt(get,label,open){const w=el('div'),r=el('div','acts'),c=el('button','go','Copy prompt'),s=el('button','','Read prompt'),x=el('pre');c.type=s.type='button';c.setAttribute('aria-label','Copy prompt: '+label);x.hidden=!open;x.textContent=get();s.setAttribute('aria-expanded',!!open);
+c.onclick=()=>copy(c,get());s.onclick=()=>{x.hidden=!x.hidden;s.textContent=x.hidden?'Read prompt':'Hide prompt';s.setAttribute('aria-expanded',!x.hidden)};add(r,c,open?null:s);return add(w,r,x)}
+const list=(a,t='ul')=>add(el(t),...a.map(x=>el('li','',x)));
+function link(t,u){if(!u)return el('span','',t);const a=el('a','',t);a.href=u;return a}
+function table(head,rows,label){const w=el('div','tw'),t=el('table');w.tabIndex=0;w.setAttribute('role','region');w.setAttribute('aria-label',label);const h=el('tr');add(h,...head.map(x=>el('th','',x)));add(t,add(el('thead'),h),add(el('tbody'),...rows.map(r=>add(el('tr'),...r.map(c=>add(el('td'),c))))));return add(w,t)}
+function details(t,...k){return add(el('details'),el('summary','',t),...k)}
+const S=Object.fromEntries(P.sources.map(s=>[s.id,s])),C=Object.fromEntries(P.claims.map(c=>[c.id,c]));
+const cite=c=>S[c.source].short+(c.page?', p. '+c.page:'')+(c.section?(c.page?', ':' ')+c.section:'');
+const cites=ids=>[...new Set(ids.map(i=>cite(C[i])))].join('; ');
+function render(){
+ $('CORE').replaceChildren();let sit='';P.core.forEach((p,i)=>{if(p.sitting!==sit){sit=p.sitting;$('CORE').append(el('div','sit',sit))}
+  const d=el('div');add(d,el('div','m',p.format+' · about '+p.minutes+' min'),el('h3','',p.title),el('p','',p.why),prompt(()=>compose(P,p,lens),p.title));
+  if(p.after){const a=el('div','after');add(a,el('strong','',(p.recall===false?'Then: ':'Then, without looking: ')),p.after);if(p.answer)add(a,details('Check your answer',el('p','',p.answer)));add(d,a)}
+  $('CORE').append(add(el('div','step'),el('div','n',i+1),d))});
+ const open=[...document.querySelectorAll('#LIB details[open]>summary')].map(x=>x.textContent);
+ if(P.library.length)$('LIB').replaceChildren(...P.library.map(g=>{const d=details(g.need+' ('+g.items.length+')',...g.items.map(p=>add(el('div','lib'),el('div','m',p.format+' · about '+p.minutes+' min'),el('h3','',p.title),el('p','',p.use_when),el('p','src',cites(p.claims)),prompt(()=>compose(P,p,lens),p.title))));d.open=open.includes(g.need+' ('+g.items.length+')');return d}))}
+document.title=P.title+' | '+P.brand;
+if(P.theme.logo){const i=el('img');i.alt=P.brand;i.src=P.theme.logo;$('H').append(i)}add($('H'),el('h1','',P.title),el('p','',P.subtitle));
+if(P.theme.hero){$('HERO').hidden=false;$('HERO').style.backgroundImage='url('+P.theme.hero+')';$('HERO').setAttribute('role','img');$('HERO').setAttribute('aria-label',P.theme.hero_alt||'')}
+add($('INTRO'),add(el('div'),el('h2','','By the end, you can'),list(P.objectives.map(o=>o.text))),add(el('div'),el('h2','','Set up'),list(P.setup,'ol')));
+$('CHECK').append(prompt(()=>P.source_check,'source check'));
+$('PT').textContent=P.path_title;$('PL').textContent=P.path_lead;
+for(const k in P.audiences){const o=el('option','',P.audiences[k].name);o.value=k;$('A').append(o)}$('A').value=lens;$('A').onchange=e=>{lens=e.target.value;render()};
+if(!P.conflicts.length)$('OPEN').append(el('p','','We found no conflicts in the sources checked. Newer sources may differ.'));P.conflicts.forEach(c=>add($('OPEN'),add(el('div','lib'),el('div','m',c.status),el('h3','',c.title),el('p','',c.text),el('p','src',cites(c.claims)))));
+if(P.library.length)$('LL').textContent=P.library_lead;else $('LS').remove();if(P.library_open)document.querySelectorAll('#LIB details').forEach(d=>d.open=true);
+add($('REVIEW'),list(P.review.steps,'ol'),prompt(()=>P.review.prompt,'output review'));
+add($('SRC'),el('p','lead',P.audit_note),details('Source versions and dates',table(['Status','Source','Version or date','Checked'],P.sources.map(s=>[s.status,link(s.title,s.url),s.version+(s.date?' · '+s.date:''),s.checked]),'Sources')),details('Claim to passage map ('+P.claims.length+')',table(['Claim','Exact passage','Where'],P.claims.map(c=>[c.claim,'“'+c.quote+'”',link(cite(c),S[c.source].url)]),'Claims')),P.changes&&P.changes.length&&details('What changed from older material',table(['Older','Current'],P.changes,'Changes')));
+P.footer.forEach(t=>$('F').append(el('p','',t)));render();
+</script></body></html>

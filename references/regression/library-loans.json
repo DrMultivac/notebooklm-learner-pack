@@ -1,0 +1,73 @@
+{
+  "note": "Synthetic rules for the sample pack. They show the format and test the checker. 'when' limits a rule to matching text. A rule fails on any 'forbid' match, or when a 'require' pattern is missing. 'prompt_only' skips a rule when checking a finished visual. Every rule needs bad and good examples for --self-test.",
+  "applies_to": "telescope loan|Riverton",
+  "checked": "2026-12-26",
+  "rules": [
+    {
+      "id": "loan-late-count-is-not-a-limit",
+      "why": "The policy counts late returns to plan purchases. It doesn't limit anyone's borrowing.",
+      "passage": "Riverton Equipment Loan Policy, Section 3",
+      "when": "\\blate\\b",
+      "forbid": [
+        "late returns? (block|stop|suspend|limit|restrict)s?\\b",
+        "(lose|loses|losing) (borrowing|loan) privileges",
+        "(penalty|strike|fine) for (each |every |a )?late"
+      ],
+      "bad": [
+        "Three late returns block the next loan.",
+        "Borrowers with a late return lose borrowing privileges.",
+        "Show one strike for each late loan."
+      ],
+      "good": [
+        "The library counts late returns to plan purchases. The count does not limit any person's borrowing."
+      ]
+    },
+    {
+      "id": "loan-renewal-needs-its-condition",
+      "why": "A renewal depends on nobody else having requested the telescope.",
+      "passage": "Riverton Equipment Loan Policy, Section 2",
+      "when": "\\brenew(ed|al|als)?\\b[^.]*\\b(once|one)\\b|\\b(once|one)\\b[^.]*\\brenew(ed|al|als)?\\b",
+      "require": [
+        "(nobody else|no other cardholder|no waiting request)"
+      ],
+      "bad": [
+        "Every loan can be renewed once.",
+        "Each borrower gets one renewal."
+      ],
+      "good": [
+        "A loan may be renewed once if no other cardholder has requested the telescope."
+      ]
+    },
+    {
+      "id": "loan-period-old-guide",
+      "why": "The adopted policy sets 14 days. The older staff guide says 10.",
+      "passage": "Riverton Equipment Loan Policy, Section 1; Staff Guide 1.3",
+      "forbid": [
+        "(loan (period|lasts)|borrow \\w+ \\w+ for|due (back )?(in|after))( is)? (10|ten) days"
+      ],
+      "bad": [
+        "The loan period is 10 days.",
+        "Telescopes are due back in ten days."
+      ],
+      "good": [
+        "The older staff guide says 10 days. The adopted policy says 14, and it controls."
+      ]
+    },
+    {
+      "id": "loan-late-count-prompt-guard",
+      "why": "Without a stated limit, a generator can draw the late count as a penalty.",
+      "passage": "Riverton Equipment Loan Policy, Section 3",
+      "when": "late-return count",
+      "require": [
+        "does not limit"
+      ],
+      "prompt_only": true,
+      "bad": [
+        "Make an infographic about the late-return count."
+      ],
+      "good": [
+        "Make an infographic about the late-return count. It does not limit any person's borrowing."
+      ]
+    }
+  ]
+}

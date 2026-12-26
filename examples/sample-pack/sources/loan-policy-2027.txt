@@ -1,0 +1,6 @@
+RIVERTON LIBRARY EQUIPMENT LOAN POLICY (an invented document for testing)
+Version 2.0. Adopted November 2, 2026. Effective January 1, 2027.
+
+Section 1. Loan period. A cardholder may borrow one telescope for 14 days.
+Section 2. Renewal. A loan may be renewed once if no other cardholder has requested the telescope.
+Section 3. Late return. The library records the number of loans returned late in each calendar year. The count is used to plan purchases. It does not limit any person's borrowing.

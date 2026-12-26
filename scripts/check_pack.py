@@ -1,0 +1,375 @@
+#!/usr/bin/env python3
+"""Check a learner pack before delivery.
+
+Usage: python check_pack.py path/to/pack.json [--sources DIR]
+       python check_pack.py --review-text transcript.txt --topic library-loans
+       python check_pack.py --self-test
+Add --rules FILE_OR_FOLDER to any of these to load rule sets kept outside this folder.
+
+Checks structure, that every quoted passage is on the cited page, and known past errors. Rule sets
+in references/regression/ and any add-on given with --rules apply when a pack matches their applies_to
+pattern; pack.json can add regression_rules. Add-ons are optional. If pack.json names a rule set in
+rule_sets that isn't loaded, the other checks still run and a CHECK line says what was skipped. Needs node, and pdftotext or pypdf for PDFs.
+Core size, time, formats, recall and later review are defaults. Leaving one prints DEFAULT, or OVERRIDE
+when pack.json gives the learner's reason in default_exceptions. Neither fails the check.
+--review-text checks words transcribed from a generated output, narration included, against the same known errors. It can't
+see arrows, order or icons, so it is a first pass only.
+A pass means the listed quotes exist and known errors are absent. It does not prove that a claim
+follows from its quote, or that generated media is right. A person still has to read both.
+"""
+import argparse, hashlib, json, re, subprocess, sys, unicodedata
+from datetime import date
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REGRESSION = HERE.parent / "references/regression"
+RECALL = {"pretest", "quiz"}
+DEFAULTS = {"steps", "time", "formats", "recall", "later_review"}
+# What a full review of each output covers
+FULL_REVIEW = {"audio": ("narration",), "video": ("narration", "screen", "match"), "infographic": ("screen",), "deck": ("screen", "notes"),
+               **dict.fromkeys(("quiz", "flashcards", "report", "mind map", "table"), ("content",))}
+DECISIONS = ("approved", "needs correction", "rejected")
+UNLISTED = "Only outputs listed in pack.json are covered. The checker can't find an output nobody listed, here or in the cloud"
+
+
+def squash(text):
+    """Ignore spacing, line-break hyphens and quote style, which PDF extraction changes."""
+    text = unicodedata.normalize("NFKC", text)
+    return re.sub(r"[\s\-\u2010-\u2015\u2212\u00ad'\"\u2018\u2019\u201c\u201d]", "", text)
+
+
+def pages(path):
+    if path.suffix.lower() != ".pdf":
+        return [path.read_text(encoding="utf-8")]
+    try:
+        return subprocess.run(["pdftotext", str(path), "-"], capture_output=True, text=True, check=True).stdout.split("\f")
+    except FileNotFoundError:
+        from pypdf import PdfReader
+        return [p.extract_text() or "" for p in PdfReader(str(path)).pages]
+
+
+def composed(pack, items):
+    code = (HERE / "compose.js").read_text() + """
+    const {P,items}=JSON.parse(require('fs').readFileSync(0,'utf8'));
+    console.log(JSON.stringify(items.map(p=>Object.keys(P.audiences).map(l=>compose(P,p,l)))));"""
+    run = subprocess.run(["node", "-e", code], input=json.dumps({"P": pack, "items": items}), capture_output=True, text=True, check=True)
+    return json.loads(run.stdout)
+
+
+def rule_errors(rules, text):
+    """Return ids of rules the text breaks."""
+    bad = []
+    for r in rules:
+        if r.get("when") and not re.search(r["when"], text, re.I):
+            continue
+        if any(re.search(p, text, re.I) for p in r.get("forbid", [])):
+            bad.append(r["id"])
+        elif r.get("require") and not all(re.search(p, text, re.I) for p in r["require"]):
+            bad.append(r["id"])
+    return bad
+
+
+def rule_sets(extra=()):
+    """Load bundled rule sets, then optional add-ons. An add-on replaces a bundled set with the same file name."""
+    sets = {}
+    for place in (REGRESSION, *map(Path, extra)):
+        if place != REGRESSION and not place.exists():
+            sys.exit(f"Rules add-on not found: {place}")
+        found = [place] if place.is_file() else sorted(place.glob("*.json"))
+        if place != REGRESSION and not found:
+            sys.exit(f"No rule sets in {place}")
+        for f in found:
+            sets[f.stem] = json.loads(f.read_text(encoding="utf-8"))
+    return sets
+
+
+def self_test(extra=()):
+    failures = 0
+    sets = rule_sets(extra)
+    for r in [r for group in sets.values() for r in group["rules"]]:
+        for text in r["bad"]:
+            if not rule_errors([r], text):
+                failures += 1
+                print(f"MISSED {r['id']}: {text}")
+        for text in r["good"]:
+            if rule_errors([r], text):
+                failures += 1
+                print(f"FALSE ALARM {r['id']}: {text}")
+    print("Self-test", "failed" if failures else "passed", f"({', '.join(sets) or 'no rule sets'})")
+    return failures
+
+
+def design_defaults(core, total, limit):
+    """Return (name, message) where the core leaves a learning default. These are advice, never errors."""
+    found = []
+    if len(core) < 3:
+        found.append(("steps", f"Core has {len(core)} step{'s' if len(core) != 1 else ''}; 3 to 7 is the default. Check that it still covers what the learner needs"))
+    if len(core) > 7:
+        found.append(("steps", f"Core has {len(core)} steps; 3 to 7 is the default. A long core can overload the learner"))
+    if total > limit:
+        found.append(("time", f"Core takes {total} minutes and the learner has {limit}. This can overload the learner"))
+    if len({p["kind"] for p in core}) < 2:
+        found.append(("formats", "Core uses one format; two that do different jobs is the default"))
+    if not any(p["kind"] in RECALL for p in core):
+        found.append(("recall", "Core has no retrieval practice"))
+    if not any(p["kind"] in RECALL and p.get("delay_days", 0) >= 1 for p in core):
+        found.append(("later_review", "Core has no later review"))
+    return found
+
+
+def check_claims(pack, source_dir):
+    """Check source details and that every quote is on its cited page. Works before any prompt exists."""
+    errors, cache = [], {}
+    sources = {s["id"]: s for s in pack["sources"]}
+    for s in pack["sources"]:
+        errors += [f"Source {s['id']} is missing {key}" for key in ("title", "url", "version", "date", "status", "tier", "checked") if not s.get(key)]
+    for c in pack["claims"]:
+        s = sources.get(c["source"])
+        if not s or not s.get("file"):
+            errors.append(f"Claim {c['id']} has no source file to check")
+            continue
+        if s["id"] not in cache:
+            cache[s["id"]] = pages(source_dir / s["file"])
+        text = cache[s["id"]]
+        if c.get("page"):
+            start = c.get("pdf_page") or int(c["page"]) + s.get("page_offset", 0)
+            if not 1 <= start <= len(text):
+                errors.append(f"Claim {c['id']}: page {c['page']} is outside the file")
+            text = text[start - 1:start + (1 if c.get("spans_pages") else 0)]
+        if not all(squash(q) in squash("".join(text)) for q in c["quote"].split(" ... ")):
+            errors.append(f"Claim {c['id']}: quote not found at {s['id']} {c.get('page') or ''}")
+    return errors
+
+
+def is_date(text):
+    try:
+        return bool(re.fullmatch(r"\d{4}-\d\d-\d\d", text)) and bool(date.fromisoformat(text))
+    except (TypeError, ValueError):
+        return False
+
+
+def file_id(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def output_log(pack, folder):
+    """Compare each logged output with the file or cloud version that was reviewed.
+
+    Returns [(label, [problems])], one for every flagged entry, and [(label, what the log says)]. Anything it can't
+    read counts as a problem. It compares bytes and reads the log. It never opens a cloud item, plays anything or
+    confirms that a review took place.
+    """
+    log = pack.get("review", {}).get("outputs", [])
+    if not isinstance(log, list):
+        return [("Output log", ["can't be read: outputs must be a list, so nothing in it counts as reviewed"])], []
+    words = lambda v: " ".join(v.split()) if isinstance(v, str) else ""
+    show = lambda v: words(v) or json.dumps(v, ensure_ascii=False)
+    names = [words(o.get("name")) if isinstance(o, dict) else "" for o in log]
+    problems, notes = [], []
+    for n, (o, name) in enumerate(zip(log, names), 1):
+        same = [k for k, other in enumerate(names, 1) if name and other.lower() == name.lower()]
+        label = f"{name} (output {n})" if len(same) > 1 else name or f"Output {n}"
+        if not isinstance(o, dict):
+            problems.append((label, ["can't be read: each entry must be an object with its own fields"]))
+            continue
+        found = []
+        if not name:
+            found.append("has no name. Give it one as text")
+        if len(same) > 1:
+            found.append(f"has a name that outputs {', '.join(map(str, same))} share. Give each its own name")
+
+        # What was reviewed
+        kind = words(o.get("kind")).lower()
+        parts = FULL_REVIEW.get(kind, ())
+        if not parts:
+            found.append(("has no kind" if o.get("kind") in (None, "") else f"has an unknown kind: {show(o['kind'])}") + f", so a full review can't be confirmed. Use {', '.join(FULL_REVIEW)}")
+        checked, gaps = o.get("checked"), o.get("gaps")
+        if not all(words(o.get(k)) for k in ("reviewed_by", "reviewed_on", "decision")):
+            found.append("has not been reviewed. Do not share it. It needs reviewed_by, reviewed_on and decision as text")
+        else:
+            if checked is not None and not (isinstance(checked, list) and all(isinstance(x, str) for x in checked)):
+                found.append("has a checked field that isn't a list of parts, so none of it counts")
+                checked = []
+            checked = [words(x).lower() for x in checked or []]
+            strange = [x for x in checked if parts and x not in parts]
+            if strange:
+                found.append(f"lists parts that don't apply to this kind: {', '.join(strange)}")
+            missed = [x for x in parts if x not in checked]
+            if missed or words(gaps):
+                detail = [f"not checked in full: {', '.join(missed)}"] * bool(missed) + [f"gaps: {words(gaps)}"] * bool(words(gaps))
+                found.append(f"is only partly reviewed ({'; '.join(detail)}). Say so wherever it appears")
+            if gaps is not None and not isinstance(gaps, str):
+                found.append(f"has a gaps field that isn't text: {show(gaps)}. Treat the review as partial until it's fixed")
+            if not is_date(o["reviewed_on"]):
+                found.append(f"has a reviewed_on that isn't a YYYY-MM-DD date: {show(o['reviewed_on'])}")
+            decision = words(o["decision"])
+            if decision.lower() not in DECISIONS:
+                found.append(f"has an unclear decision: {decision}. Use Approved, Needs correction or Rejected. It doesn't count as approved")
+            elif decision.lower() != "approved":
+                found.append(f"is marked {decision}. Do not share it")
+
+        # Which file or cloud version it was
+        file, sha, cloud = o.get("file"), o.get("sha256"), o.get("cloud")
+        if not file and not cloud:
+            found.append("isn't tied to a file or cloud version, so nobody can tell what was reviewed. Add file and sha256, or cloud")
+        if file and not words(file):
+            found.append("has a file field that isn't a path")
+        elif file:
+            path = folder / file
+            try:
+                now = file_id(path) if path.is_file() and path.stat().st_size else ""
+                if not path.is_file():
+                    found.append(f"points to a missing file: {file}. Its review can't be matched to anything")
+                elif not now:
+                    found.append(f"points to an empty file: {file}")
+                elif not sha:
+                    found.append("has no sha256 from the time of review, so later changes can't be seen")
+                elif not (isinstance(sha, str) and re.fullmatch(r"[0-9a-fA-F]{64}", sha.strip())):
+                    found.append("has a sha256 that isn't 64 hex characters, so the file can't be matched")
+                elif now != sha.strip().lower():
+                    found.append(f"has changed since its review: {file}. Review the current file")
+                else:
+                    notes.append((label, "the file matches the one logged"))
+            except (OSError, ValueError) as e:
+                found.append(f"points to a file that can't be read: {file} ({type(e).__name__})")
+        if cloud and not isinstance(cloud, dict):
+            found.append("has a cloud field that isn't an object with id, version and identity")
+        elif cloud:
+            version = words(cloud.get("version"))
+            lacking = [k for k in ("id", "version") if not words(cloud.get(k))]
+            if lacking:
+                found.append(f"is a cloud item with no {' or '.join(lacking)} given as text")
+            elif version.lower() in ("latest", "current", "newest"):
+                lacking = ["fixed version"]
+                found.append(f"gives \"{version}\" as its cloud version, which doesn't stay fixed. Use a version number, revision or creation time")
+            if words(cloud.get("identity")).lower() == "manually verified" and words(cloud.get("verified_by")) and is_date(cloud.get("verified_on")):
+                if not lacking:
+                    notes.append((label, f"cloud identity manually verified by {words(cloud['verified_by'])} on {cloud['verified_on']}. The checker didn't open it and can't see later changes"))
+            else:
+                found.append("has an unverified cloud identity. Someone needs to open it, compare the id and version, and log their name and the date")
+        if found:
+            problems.append((label, found))
+    return problems, notes
+
+
+def check(pack_path, source_dir, extra=()):
+    pack = json.loads(pack_path.read_text(encoding="utf-8"))
+    errors, warnings = [], []
+    need = lambda ok, msg: None if ok else errors.append(msg)
+    if not isinstance(pack.get("review", {}), dict):
+        errors.append("review can't be read: it must be an object with steps, prompt and outputs")
+        pack["review"] = {}
+    core = pack["core"]
+    library = [p for g in pack["library"] for p in g["items"]]
+    items = core + library
+    objectives = {o["id"] for o in pack["objectives"]}
+
+    # Learning design
+    need(pack.get("learner") and objectives, "Name the learner and at least one objective")
+    need(core, "Core needs at least one step")
+    need({o for p in core for o in p.get("objectives", [])} == objectives, "Core steps and objectives don't match")
+    need(all(p.get("minutes") for p in items), "Every prompt needs estimated minutes")
+    total = sum(p.get("minutes", 0) for p in core)
+    defaults = design_defaults(core, total, pack["learner"]["minutes_available"])
+    reasons = pack.get("default_exceptions", {})
+    need(set(reasons) <= DEFAULTS, f"default_exceptions can only name {', '.join(sorted(DEFAULTS))}")
+    need(all(p.get("use_when") for p in library), "Every optional prompt needs a use_when line")
+    need(len({p["id"] for p in items}) == len(items), "Prompt ids repeat")
+
+    # Sources, claims and conflicts
+    claims = {c["id"]: c for c in pack["claims"]}
+    for p in items:
+        need(p.get("claims"), f"{p['id']} has no claims")
+        for c in p.get("claims", []):
+            need(c in claims, f"{p['id']} cites unknown claim {c}")
+    for c in pack["conflicts"]:
+        need(c.get("status") and len(c.get("claims", [])) >= 1 and all(x in claims for x in c["claims"]), f"Conflict '{c['title']}' needs a status and mapped claims")
+    need(pack.get("review", {}).get("steps") and pack["review"].get("prompt"), "Add the review step for generated outputs")
+    problems, notes = output_log(pack, pack_path.parent)
+    warnings += [f"'{name}' {text}" for name, found in problems for text in found]
+    review_words = " ".join(pack.get("review", {}).get("steps", []) + [pack.get("review", {}).get("prompt", "")]).lower()
+    if {"audio", "video"} & {p["kind"] for p in items} and "narration" not in review_words:
+        warnings.append("The pack makes audio or video, but its review step doesn't cover the narration")
+    errors += check_claims(pack, source_dir)
+    used = {x for p in items for x in p.get("claims", [])} | {x for c in pack["conflicts"] for x in c["claims"]}
+    warnings += [f"Claim {c} is mapped but unused" for c in claims if c not in used]
+
+    # Known errors, in every audience version
+    rules = list(pack.get("regression_rules", []))
+    about = " ".join([pack["title"], pack.get("subtitle", "")] + [s["title"] for s in pack["sources"]])
+    sets = rule_sets(extra)
+    named = pack.get("rule_sets", [])
+    applied = [name for name, group in sets.items() if name in named or re.search(group["applies_to"], about)]
+    for name in applied:
+        rules += sets[name]["rules"]
+    for name in named:
+        if name not in sets:
+            warnings.append(f"Rule set '{name}' is not loaded, so its known errors were not checked. Add it with --rules")
+    for p, versions in zip(items, composed(pack, items)):
+        for text in versions:
+            for r in rule_errors(rules, p["title"] + "\n" + text):
+                errors.append(f"{p['id']} breaks {r}")
+        if max(map(len, versions)) > 2600:
+            warnings.append(f"{p['id']} is long ({max(map(len, versions))} characters)")
+    reading = [(c["title"], c["text"]) for c in pack["conflicts"]] + [(p["id"], " ".join(p.get(k) or "" for k in ("why", "after", "answer", "use_when"))) for p in items] + [(c["id"], c["claim"]) for c in pack["claims"]] + [("review", pack.get("review", {}).get("prompt", ""))]
+    for name, text in reading:
+        errors += [f"{name} breaks {r}" for r in rule_errors([dict(r, require=[]) for r in rules], text)]
+
+    # Numbers a person should trace by hand
+    quoted = squash(" ".join(c["quote"] + c["claim"] for c in pack["claims"]))
+    for p in items:
+        loose = sorted({n for n in re.findall(r"\d+", p["core"]) if n not in quoted})
+        if loose:
+            warnings.append(f"{p['id']}: trace these numbers by hand: {', '.join(loose)}")
+
+    for e in dict.fromkeys(errors):
+        print("ERROR  ", e)
+    for name, message in defaults:
+        reason = str(reasons.get(name) or "").strip()
+        print("OVERRIDE" if reason else "DEFAULT", f"{message}. " + (f"Reason: {reason}" if reason else f"Change it, or give the learner's reason in default_exceptions.{name}"))
+    for w in warnings:
+        print("CHECK  ", w)
+    print("NOTE   ", UNLISTED)
+    for name, text in notes:
+        print("NOTE   ", f"'{name}': {text}. Playback and the review itself aren't checked")
+    print(f"{len(core)} core steps, {total} minutes; {len(library)} optional; {len(claims)} passages; rule sets: {', '.join(applied) or 'none'}; {len(set(errors))} errors")
+    return len(errors)
+
+
+def review_text(path, topic, extra=()):
+    sets = rule_sets(extra)
+    if topic not in sets:
+        sys.exit(f"No rule set named '{topic}'. Loaded: {', '.join(sets) or 'none'}. Add one with --rules, or review by hand")
+    rules = [r for r in sets[topic]["rules"] if not r.get("prompt_only")]
+    broken = rule_errors(rules, " ".join(path.read_text(encoding="utf-8").split()))
+    for r in rules:
+        if r["id"] in broken:
+            print(f"ERROR   {r['id']}: {r['why']} ({r['passage']})")
+    print("Needs correction" if broken else "No known errors found in these words. Review the full output too: all narration, everything on screen, and whether they agree.")
+    return len(broken)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("pack", nargs="?", type=Path)
+    ap.add_argument("--sources", type=Path)
+    ap.add_argument("--review-text", type=Path)
+    ap.add_argument("--topic")
+    ap.add_argument("--rules", type=Path, action="append", default=[], help="optional rule set file or folder; repeat for more")
+    ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--file-id", type=Path, metavar="FILE", help="print the sha256 to log when you review a generated file")
+    a = ap.parse_args()
+    if a.review_text:
+        if not a.topic:
+            ap.error("--review-text needs --topic")
+        sys.exit(bool(review_text(a.review_text, a.topic, a.rules)))
+    if a.file_id:
+        if not a.file_id.is_file():
+            ap.error(f"no such file: {a.file_id}")
+        print(file_id(a.file_id))
+        sys.exit(0)
+    if a.self_test:
+        sys.exit(bool(self_test(a.rules)))
+    if not a.pack:
+        ap.error("give a pack.json or --self-test")
+    sys.exit(bool(check(a.pack, a.sources or a.pack.parent / "sources", a.rules)))

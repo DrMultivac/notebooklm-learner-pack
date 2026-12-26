@@ -1,112 +1,144 @@
 ---
 name: notebooklm-learner-pack
-description: Generate branded, topic-specific HTML NotebookLM Learner Packs — 29 copy-paste prompt cards (10 infographics + 5 slide decks + 5 audio overviews + 4 video storyboards + 5 knowledge tests) with a sticky dual-filter UI that toggles between six audience lenses (ELI5, Newbie, Clinical, Operator, Finance, Deep Dive) and five asset types. Triggers on "NotebookLM learner pack," "learner site," "learner prompts," "explainer prompt pack," "build a prompt library for [topic]," "make a NotebookLM pack on [topic] in [brand] voice," or the workflow of ingesting source material into NotebookLM and wanting a reusable prompt library to generate explainer assets and tests. Also triggers when a new policy drops, a meeting just finished, or an abstract book arrives. Supports Techy Surgeon, Duke Health, RevelAi Modern Enterprise, and custom brands. Use liberally for turning ingested source material into on-brand explainer asset and knowledge-testing pipelines.
+description: Build a short, source-checked learning path for NotebookLM (Gemini Notebook) on any topic. Use for a learner pack, prompt pack or learner site, or to learn from a new rule, paper or meeting.
+metadata:
+  version: "2.0.0"
 ---
 
 # NotebookLM Learner Pack
 
-## What This Skill Produces
+Make one HTML page of copy-ready prompts that takes a named learner through a topic in a few short steps. Every prompt rests on passages you checked in the sources.
 
-A single self-contained HTML file — the "Learner Pack" — that serves as a copy-paste prompt library tailored to a specific **topic** and rendered in a specific **brand voice**. The user runs prompts from the Pack against their own NotebookLM notebook (which they populate separately with source documents) to generate explainer assets.
+**Default: 3 to 7 core steps, about an hour or less.** This is a starting point, not a quota. Use fewer or more when the learner needs it or the person asks, and say why. If an older reference file in this folder mentions 24 or 29 fixed slots, ignore that count. If a reference file named below is missing, this page is enough to work from.
 
-Each Pack contains exactly **29 prompt cards** across five asset types:
+NotebookLM is now called Gemini Notebook. Use the name the person uses, and mention the other once.
 
-- **10 Infographics** — text briefs that feed Napkin, Ideogram, or Midjourney
-- **5 Slide Decks** — slide-by-slide outlines for the PPTX skill or Gamma
-- **5 Audio Overviews** — NotebookLM native podcast-format prompts
-- **4 Video Storyboards** — scene-by-scene briefs for Veo3 or Runway
-- **5 Knowledge Tests** — NotebookLM Flashcards and Quiz prompts spanning recall, application, diagnosis, synthesis, and judgment
+## Work in small passes
 
-Every prompt has **6 audience-lens variants** that the user toggles live in the browser: ELI5, Newbie, Clinical, Operator (default), Finance, Deep Dive.
+A wrong fact is quick to fix in one line and slow to fix once it's in thirty prompts. By default:
 
-## When To Use
+1. **Facts first.** Do sections 1 and 2, then run `make_pack.py --facts`. For rules, payment, clinical or safety topics, show the person the facts list before you write prompts. If they aren't available or want it all at once, carry on and say the facts haven't been reviewed.
+2. **Core only.** Write and deliver the core with no library. Offer more depth in one line, and name two or three prompts that would suit this learner.
+3. **More when asked.** Add optional prompts in the group the person needs. If they asked for a comprehensive pack at the start, build it, but still check the facts first.
 
-Trigger on requests like:
-- "Make a NotebookLM Learner Pack on [topic]"
-- "Build a learner site / prompt library for [topic] in [brand] voice"
-- "A new rule dropped, I'm ingesting it into NotebookLM — give me the prompt pack"
-- "I just finished a meeting with [abstract book / transcript / policy PDFs], make me a learner pack"
-- "Generate explainer prompts for NotebookLM on [topic]"
+Skip a pass when the request calls for it. Never skip the source checks.
 
-If the user provides source material directly, use it to ground the prompts. If they only provide a topic or context, proceed from what you know about that topic and prioritize grounded, source-referential scaffolding.
+## 1. Set the learner and goal
 
-## Workflow
+Work out these from the request, and ask one question only if a wrong guess would change the pack:
 
-### 1. Capture Inputs
+- Who is learning, and what they already know
+- What they need to do afterward, written as 2 to 5 objectives with verbs such as explain, calculate, decide or name
+- How much time they have (assume 60 minutes over a few sittings)
+- Brand voice, if any (see `references/brand-voices.md`)
 
-Before generating, confirm you have:
-- **Topic** (required) — what the Pack is about
-- **Brand voice** (required) — Techy Surgeon, Duke Health, RevelAi Modern Enterprise, or custom. Brand determines voice card, colors, typography, and the imperative voice woven into every prompt.
-- **Source context** (optional but strongly preferred) — any documents, policy summaries, meeting notes, or analyses the user provides. Use these to make prompts **grounded and specific**, not generic.
-- **Audience priorities** (optional) — if the user flags a primary audience (e.g., "this is for clinical leaders"), default the lens toggle to that audience.
+Set the default audience from the learner. Don't default to operators.
 
-If any of these are ambiguous, ask one focused question before proceeding — don't over-interview.
+## 2. Check the sources before writing prompts
 
-### 2. Draft the 24 Prompts (Grounding Matters Most)
+Read the sources. A topic with no sources needs primary documents first; find them, or tell the person what's missing. Don't write rules, numbers or dates from memory.
 
-This is the most important step. The prompts must be **validated and grounded in the source material** rather than generic. A prompt that says "compare two entities from the source" is weaker than "compare TEAM and CJR-X side-by-side — 5-7 operationally consequential parameters each."
+1. **Inventory.** For each source record the title, version, date, effective date, link, the day you checked it, and whether it's current, older or proposed.
+2. **Rank.** For rules: regulation text as amended, then the rule's explanation, then specifications, then guidance, then commentary. For research: the study itself, then reviews, then news. A lower source can explain a higher one but can't override it.
+3. **Map claims.** For every fact a prompt will rely on, save the claim, the exact quote, and the page or section. If you can't find a passage, remove the claim.
+4. **List conflicts.** Quote both sides and give a status: unresolved, waiting on the publisher, follow the higher source, wording differs, or settled by a named passage. Never settle one by guessing. Don't fill a missing date or definition.
 
-**Grounding rules:**
+Then reread each prompt against its passages for the errors in `references/source-checking.md`. The most common:
 
-- When source material is provided, extract the *actual* constructs, actors, numbers, and thresholds. Weave them into the prompt scaffold. The reader should be able to tell this Pack was built *for this topic*, not a generic template filled with the topic's name.
-- When source material isn't provided, use validated knowledge of the topic — still name the specific constructs, actors, or frameworks you expect the source material to contain. Do not hallucinate details.
-- Every prompt should feel purpose-built for the topic. If a prompt could be dropped into a Pack for a different topic with only a search-and-replace, it is under-grounded.
+- A payment, quality or claims measure written as a clinical step, requirement or approval
+- A measure of missing evidence described as a measure of the thing itself
+- A bonus, exception or full-credit rule without its conditions
+- A percentage moved to a different group (branches to members, members to visits)
+- An explanation's word quoted as the adopted rule
 
-**The 29 asset slots (fixed taxonomy):** See `references/prompt-architecture.md` for the complete list of asset slots, their structural scaffolds, and grounding guidance. Knowledge Test prompts (QZ-01 through QZ-05) use NotebookLM's native Flashcards and Quiz features and progress through Bloom's taxonomy from recall to judgment.
+When a topic invites one of these errors, write a **guard**: a sentence or two inside the prompt that states the limit.
 
-### 3. Apply the Audience-Lens Modifiers
+## 3. Build the core path
 
-The HTML toggle combines each card's `core` scaffold with an audience-specific suffix and a format-specific outro. See `references/audience-lenses.md` for the six lenses and their suffix patterns. **ELI5 is important**: it means "explain like I'm a fifth grader" — plain language, concrete analogies, no jargon without parenthetical paraphrase.
+Order the steps so each prepares the next. A good default for an hour:
 
-Do not hand-tune each of 144 prompt variants (24 × 6). Write the 24 `core` scaffolds once; let the lens modifiers reshape them at render time. The JavaScript composes `core + lens_suffix + format_outro` on the fly.
+| Step | Format | Purpose |
+|---|---|---|
+| Guess first | Chat | Five questions before studying |
+| Overview | Audio | The whole topic once |
+| Hardest calculation or process | Infographic | One worked example |
+| Most misread idea | Video or infographic | What it means and what it doesn't |
+| Mixed quiz | Quiz | Recall across all objectives |
+| Later review | Flashcards | Two or three days later, then about two weeks later |
 
-### 4. Apply the Brand Voice
+Change it to fit the learner. In every core, each step serves a named objective and every objective is covered.
 
-See `references/brand-voices.md` for the voice cards, color palettes, typography, and the "do/don't" rules for each supported brand. The brand determines:
-- Header gradient and accent colors (CSS variables)
-- Typography pairing (serif display + sans body)
-- The voice card content (Who / Tone / Signature move / Avoid)
-- The `OUTRO` block language injected into every prompt ("Voice: [Brand] — [tone descriptors]...")
+Start with these defaults too:
 
-### 5. Render the HTML
+- 3 to 7 steps that fit the learner's time
+- At least two formats that do different jobs, not the same content restyled
+- Estimated minutes for the learner, excluding generation time
+- Something to recall or do without looking after each main step
+- One review on a later day
 
-See `references/html-template.md` for the template structure, the data-driven JavaScript pattern, and the worked CJR-X + Techy Surgeon example.
+Leave a default when the learner's needs or a direct request call for it, such as 2 steps, 10 steps or audio only. Record the reason in `default_exceptions` in `pack.json`, and tell the person in one line what they give up, such as a core that runs past their time. Don't drop a default just to save work, and don't talk the person out of a clear request.
 
-The canonical worked example lives at:
-`/sessions/eloquent-happy-archimedes/mnt/RevelAi Health/NotebookLM Learner Pack/one-pagers/techy-surgeon-learner-pack.html`
+See `references/learning-design.md` for the reasons.
 
-When in doubt about layout, rendering, or JS composition patterns, read that file and adapt.
+## 4. Offer depth without pushing it
 
-### 6. Save and Share
+Start with an empty library (`[]`). When the person wants more, put extra prompts in an optional library, closed by default and grouped by what the person is trying to do ("Brief leadership", "Check a rule"). Each one says when to use it and how long it takes. Include only prompts that earn their place. `references/prompt-patterns.md` is a menu to draw from.
 
-Save the HTML to `/sessions/eloquent-happy-archimedes/mnt/RevelAi Health/NotebookLM Learner Pack/one-pagers/` with a filename pattern: `{brand-slug}-{topic-slug}-learner-pack.html`.
+If the person asks for the full or comprehensive set, build a large library and open it by default. Keep the short core at the top.
 
-Examples:
-- `techy-surgeon-cjrx-learner-pack.html`
-- `duke-hip-fracture-policy-learner-pack.html`
-- `revelai-modern-enterprise-team-model-learner-pack.html`
+## 5. Write the prompts
 
-Share with a computer:// link. Do not write a long post-amble — the artifact speaks.
+- Two to six plain sentences that name the topic's real terms, groups and numbers
+- If a prompt would work for another topic after swapping the name, make it more specific
+- Label invented examples as invented
+- No dramatic openings or hype
+- Tell the notebook to use only its sources, cite page or section, quote both sides of a conflict and say "not stated in the sources" when an answer is missing
+- Use the audience wording in `references/audience-lenses.md`. An audience changes vocabulary and emphasis, never the facts
+- Match the prompt to the output: images need few words, audio needs no layout notes
 
-## Quality Bar
+## 6. Build and check
 
-Before handing over:
+Fill in `pack.json` (see `references/pack-format.md`), then run one command:
 
-1. **Grounding check** — Read 3 random prompts. Could they be dropped into a Pack on a different topic with only a search-and-replace? If yes, ground them more deeply in the topic's specific constructs.
-2. **Lens distinctness check** — Toggle ELI5 and Deep Dive on the same card. The two variants should read as genuinely different — not a template with an adjective swapped. Different emphasis, different vocabulary, different framing.
-3. **Brand voice check** — The voice card at the top of the HTML should match the brand's established voice. The `OUTRO` block injected into every prompt should carry the same voice markers (e.g., "Techy Surgeon — analytical, direct" vs. "Duke Health — academic, rigorous" vs. "RevelAi Modern Enterprise — operator-focused, enterprise-grade").
-4. **Asset fidelity** — Infographic prompts produce image briefs, not essays. Audio prompts invoke NotebookLM's native Audio Overview. Deck prompts produce slide-by-slide outlines with speaker notes. Video prompts produce scene-by-scene storyboards. Don't mix the output formats.
+```bash
+python scripts/make_pack.py pack.json --sources SOURCE_FOLDER --out learner-pack.html
+```
 
-## What Not To Do
+It checks the whole pack every time, builds the page, and writes `to-review.md`: the facts, prompts and page changes nobody has reviewed in their current form.
 
-- **Don't put gravitas openings in the prompts.** No "In the quiet corridors of American healthcare..." No staccato fragments for emphasis. Direct, operator-focused framing.
-- **Don't hallucinate specifics.** If the source material doesn't mention a specific number, threshold, or actor, don't invent one. Better to leave the prompt slightly more general than to bake in a wrong detail.
-- **Don't over-elaborate the lens modifiers.** The audience suffix should be 1-3 sentences. Longer modifiers dilute the core prompt.
-- **Don't skip the grounding step.** A generic Pack is a failed Pack. The value is in topic-specific scaffolding.
+- Fix every ERROR; those cover sources, accuracy, objectives and missing parts. Nothing is built until they're gone.
+- For each DEFAULT, change the core or record the reason. An OVERRIDE is a default you left on purpose, so mention it when you deliver.
+- Trace every CHECK by hand.
+- Read everything in `to-review.md` yourself. When it lists the page, open it, copy a prompt in each audience, and look at it on a phone width.
 
-## Reference Files
+When a person says they reviewed something, record it with `--reviewed-by "Name"`, adding `--only id,id` for a partial review. Never record your own reading as theirs. Reviewed items come back if their words, limits, quotes or source file change.
 
-- `references/prompt-architecture.md` — The 24 asset slots, their structural scaffolds, grounding guidance per slot
-- `references/audience-lenses.md` — The six lenses with suffix patterns and composition logic
-- `references/brand-voices.md` — Voice cards, colors, typography for Techy Surgeon, Duke, RevelAi ModEnt, and generic/custom brands
-- `references/html-template.md` — HTML/CSS/JS structure and the data-driven rendering pattern
+**Corrections.** Fix the claim or guard once, then search the pack for other wordings of the same mistake. Add a regression rule if the error could come back. Run the command again and read only the new list. Reply with what changed. Don't keep counts or file lists by hand; copy them from the command's output.
+
+If the scripts aren't in this folder, write one self-contained HTML file with the same parts: objectives, setup, source check prompt, core steps, open questions, optional library, review step, source list and claim map. Do each check by hand and say so.
+
+A passing check shows that the quotes exist and known errors are absent. It doesn't prove that a claim follows from its quote. Read both.
+
+## 7. Review generated outputs before sharing
+
+A correct prompt can still produce a wrong picture, slide, audio or video. In a video, the narration can be wrong while the visual is right, or the other way round. Before anything the notebook makes is shared:
+
+1. **Cover all of it.** Read every slide with its notes. For audio, check the narration from start to finish. For video, check the full narration and everything on screen, scene by scene. A transcript with timestamps helps, but listen to any name, number or key term it may have misheard.
+2. **Match it to the sources.** List every spoken or shown number, date, name, heading, label, arrow and claim, with its timestamp or slide. Match each to an exact passage, including the conditions and exceptions that go with it.
+3. **Compare sound and picture.** Flag any scene where the narration and the screen disagree, or where one drops a condition the other states.
+4. **Check what it implies**, such as a gate, an order, a requirement, or an open question told as settled.
+5. **Log what was covered.** List every output when it's made, because the checker can't find one nobody listed. Record the reviewer, date, decision and what was checked in full. List the gaps. Log the file's `--file-id`, or a cloud item's id and fixed version, so a later change shows (see `references/pack-format.md`).
+
+Checking the prompt, a summary, a few still frames or a short clip is not a full review. If you can't play or transcribe the whole output, say which parts you didn't check and call the review partial. Never fill a gap by assuming.
+
+A fresh reader catches more: use a new chat with only the output and the sources, or a person who didn't make it. This is a check, not an extra approval step. Report what you found, and ask the person only when a finding needs their decision or they want to sign off. Keep an output that is unreviewed, partly reviewed or marked "Needs correction" out of the core, and label it that way wherever it appears.
+
+For an output with an error, record what's wrong and add a regression rule. Don't claim which model or step caused it unless you have evidence.
+
+You can check transcribed text against saved rules with `python scripts/check_pack.py --review-text words.txt --topic NAME`, where NAME is a rule set. It checks only the words you give it, so transcribe the full narration and the on-screen text. It can't see the picture or tell whether the two agree.
+
+Rule sets for a topic can live outside this folder as an optional add-on: pass `--rules FILE_OR_FOLDER`. Without one, every other check still runs. If a pack names a rule set that isn't loaded, tell the person those known errors weren't checked, and read for them by hand.
+
+## 8. Deliver
+
+Give the person the page, the source files or links, and a short note with the open conflicts, any default you left and why, and what you didn't test. Don't call the notebook verified; you checked named passages and prompts. Keep the work private unless they ask you to publish it.

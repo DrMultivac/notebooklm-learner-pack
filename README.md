@@ -1,145 +1,73 @@
 # NotebookLM Learner Pack
 
-A Claude skill that turns any topic and source corpus into a branded, copy-paste-ready prompt library for [NotebookLM](https://notebooklm.google.com). One invocation produces 29 prompts across 5 asset types, each with 6 audience-lens variants, in a single self-contained HTML file.
+A Claude skill that turns a topic and its sources into a short learning path for [NotebookLM](https://notebooklm.google.com), now called Gemini Notebook. You get one HTML page with copy-ready prompts in a sensible order, and the passages behind them.
 
-> **Companion article:** [The Learner Pack — How I Turned NotebookLM Into a Lifelong Learning Engine](#) *(Techy Surgeon Substack)*
+**Version 2.** The first version made 29 prompts every time. That was too many to start with. Version 2 starts with 3 to 7 steps by default, about an hour or less, and keeps the rest optional. Ask for fewer, more or a single format if that suits you better. See the [changelog](CHANGELOG.md).
 
----
+> **Companion article:** [How I Turned NotebookLM Into a Lifelong Learning Engine](https://techysurgeon.substack.com/p/how-i-turned-notebooklm-into-a-lifelong) *(Techy Surgeon). It describes version 1.*
 
-## What You Get
+## What you get
 
-Each generated Learner Pack is a single self-contained HTML file with:
+- **Objectives** for a named learner
+- **A short core** with a pretest, an overview, a worked example, a quiz and a later review
+- **Estimated minutes** for each step
+- **An optional library**, grouped by what you're trying to do
+- **A source list** with versions and dates, and an exact quote for each claim
+- **Open questions** where the sources disagree
+- **A review step** for anything the notebook generates
+- **A reading list** of the facts and prompts that are new or changed since your last review
 
-- **29 copy-paste prompts** organized into 5 asset types
-- **6 audience-lens variants** per prompt, toggled live in the browser
-- **Brand voice** baked into every prompt (Techy Surgeon, Duke Health, RevelAi Modern Enterprise, or custom)
-- **Topic-grounded scaffolds** — prompts name the specific constructs from your source material, not generic placeholders
+The core comes first, with no optional prompts. Ask for more depth when you want it, or for a comprehensive pack at the start.
 
-### Asset Types
+## Install
 
-| Type | Count | Feeds |
-|------|-------|-------|
-| Infographics | 10 | Napkin, Ideogram, Midjourney |
-| Slide Decks | 5 | PPTX skill, Gamma |
-| Audio Overviews | 5 | NotebookLM native Audio Overview |
-| Video Storyboards | 4 | Veo3, Runway |
-| Knowledge Tests | 5 | NotebookLM Flashcards + Quiz |
+**Claude app:** download `dist/notebooklm-learner-pack.skill` and add it in your skills settings.
 
-### Audience Lenses
+**Claude Code:**
 
-| Lens | For | Vocabulary |
-|------|-----|-----------|
-| ELI5 | Curious fifth grader | Everyday words, concrete analogies |
-| Newbie | Early-career professional new to the domain | Defines terms on first use |
-| Clinical | Clinicians | Care workflow, case selection, quality measures |
-| Operator | Service line leaders (default) | Operations, staffing, metrics, 30/60/90-day actions |
-| Finance | VBC finance leaders | Target price, reconciliation, margin, stop-loss |
-| Deep Dive | Senior peers | Design rationale, edge cases, calibration questions |
+```bash
+git clone https://github.com/DrMultivac/notebooklm-learner-pack.git ~/.claude/skills/notebooklm-learner-pack
+```
 
-### The Five Knowledge Tests (Bloom's Taxonomy Spine)
+The scripts need Python 3 and Node. Checking PDF quotes also needs `pdftotext` or `pypdf`.
 
-Recall → Application → Diagnosis → Synthesis → Judgment
-
-1. **Terminology Flashcards** — vocabulary mastery
-2. **Scenario Decision Flashcards** — "what would you do here"
-3. **Common-Mistake Quiz** — failure-mode pattern recognition
-4. **Integration Quiz** — multi-concept synthesis
-5. **Tradeoff Quiz** — no-perfect-answer judgment
-
----
-
-## Installation
-
-### Option A — Direct install (Claude Desktop, Cowork)
-
-1. Download `dist/notebooklm-learner-pack.skill` from this repo
-2. Open Claude Desktop or Cowork
-3. Install the `.skill` file via your skills interface
-
-### Option B — Claude Code
-
-1. Clone this repo
-2. Move the `notebooklm-learner-pack/` folder into your `.claude/skills/` directory:
-   ```bash
-   git clone https://github.com/YOUR-HANDLE/notebooklm-learner-pack.git
-   mv notebooklm-learner-pack/notebooklm-learner-pack ~/.claude/skills/
-   ```
-3. Restart Claude Code
-
-### Option C — Manual
-
-Copy `SKILL.md` and the `references/` folder into a new `notebooklm-learner-pack/` directory inside your Claude skills path.
-
----
-
-## Usage
-
-Once installed, invoke the skill in any Claude session with a natural-language request. The skill will ask for any missing parameters.
-
-### Example prompts
+## Use
 
 ```
-Make me a Techy Surgeon Learner Pack on CJR-X.
-Here are the key source documents: [attached PDFs or URLs]
+Make a learner pack on this rule for a surgeon who is new to it. They have 45 minutes. Sources attached.
 ```
 
 ```
-Build a Duke-branded Learner Pack on hip fracture policy.
-Topic is the recent Health Affairs piece on CMS fracture bundles —
-I've dropped the PDF into the chat.
+Build a comprehensive learner pack on these three papers for our journal club.
 ```
 
-```
-Generate a RevelAi Modern Enterprise Learner Pack on the TEAM model.
-Audience default: Finance. Pull context from my Notion workspace
-if an MCP is connected.
-```
+Load your sources into the notebook yourself, then follow the steps on the page. Generated pictures, slides, audio and video can be wrong even when the prompt is right. Check the whole output against the sources before you share it, including the full narration, everything on screen, and whether the two agree.
 
-The skill returns a single HTML file. Open it in any browser, toggle the audience lens and asset type filters, copy any prompt, and paste it into your NotebookLM notebook. The notebook must already have your source documents ingested — the skill does not handle ingestion itself.
+## Examples
 
-### End-to-end (NotebookLM MCP, advanced)
+- `examples/sample-pack/` is a small version 2 pack with invented rules. The tests use it.
+- `examples/cjrx-techy-surgeon-learner-pack.html` is a version 1 pack on the proposed CJR-X rule, kept for reference. It hasn't been checked against later rules.
 
-If you have a [NotebookLM MCP](https://modelcontextprotocol.io) connected to Claude Code, you can skip the copy-paste step entirely:
+## Test
 
-```
-Create a Mind Map for me on CJR-X, clinical lens.
+```bash
+python -m unittest discover tests
+python scripts/check_pack.py --self-test
 ```
 
-Claude Code loads the skill, composes the correct prompt, invokes the NotebookLM MCP, and the Mind Map appears inside your NotebookLM notebook. One session, zero copy-paste.
+The regression rules catch known errors by matching words. They can't confirm that a pack is right. The set included here covers the invented sample pack.
 
----
+You can keep your own rules elsewhere and load them when you need them. They're optional:
 
-## Worked Example
-
-A live worked example is included at `examples/cjrx-techy-surgeon-learner-pack.html`. Open it in a browser to see the rendered Pack with all 29 prompts and the dual-filter UI in action.
-
-Topic: CJR-X (FY2027 IPPS Proposed Rule). Brand: Techy Surgeon.
-
----
-
-## Customization
-
-### Supported brands out of the box
-
-- **Techy Surgeon** — analytical clinician-entrepreneur voice, navy/teal/cream palette
-- **Duke Health** — academic/policy rigor, Duke royal blue palette
-- **RevelAi Modern Enterprise** — operator-forward enterprise SaaS, deep purple palette
-
-### Custom brands
-
-Specify your own brand voice when invoking the skill. Supply: primary colors (2–4 hex values), typography pairing, a 3–4 line voice description, and a one-line signature line to inject into every prompt. See `references/brand-voices.md` for the template.
-
-### Adding topics, asset types, or lenses
-
-The architecture is data-driven: 29 prompt scaffolds, 6 audience modifiers, a per-brand OUTRO table. Edit `references/prompt-architecture.md` to add asset types or `references/audience-lenses.md` to add lenses. The HTML template composes prompts on the fly.
-
----
+```bash
+python scripts/check_pack.py pack.json --rules path/to/my-rules
+```
 
 ## Why This Exists
 
 Every time I ingested a new source corpus into NotebookLM, I found myself re-writing the same prompts from scratch — infographic briefs, audio overview specs, deck outlines. The prompts needed to name the specific constructs in the source to produce good output. That meant real writing every time, which meant I ran fewer asset types per corpus, which meant I got less out of each one.
 
-This skill codifies that workflow. A topic and a brand in, a grounded prompt library out. One abstraction I can apply to any new policy rule, research corpus, abstract book, or meeting transcript.
+This skill codifies that workflow. A learner and their sources in, a short learning path out. One abstraction I can apply to any new policy rule, research corpus, abstract book, or meeting transcript.
 
 The Knowledge Tests addition is inspired by [Wyndo at AI Maker](https://wyndo.substack.com) and his observation that testing is where the gap between "I think I know this" and "I actually know this" gets exposed. NotebookLM's native Flashcards and Quiz features deserve first-class treatment in a learning workflow.
 
@@ -150,9 +78,8 @@ The Knowledge Tests addition is inspired by [Wyndo at AI Maker](https://wyndo.su
 Pull requests welcome. A few directions I'd love help with:
 
 - Additional brand voices (AOA, MSK Access, Margolis, and others)
-- New asset types (e.g., Obsidian-ready outline, Anki deck export format)
+- Regression rules for other topics, each with a passage and examples
 - Workflow playbooks for specific trigger events (policy drop, meeting debrief, conference abstract book)
-- A companion NotebookLM MCP for end-to-end asset execution
 
 ---
 
