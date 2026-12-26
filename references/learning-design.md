@@ -7,7 +7,7 @@ The pack should help one person learn something they can use. More prompts rarel
 1. Write each objective as something the learner can show. "Work out a final score" can be tested. "Understand scoring" can't.
 2. Pick the fewest steps that cover the objectives. Three to seven is the usual range, not a rule. A single skill may need two. A learner who asks for more can have it, if you say how long it will take.
 3. Put the overview before the parts, and the hardest idea after the learner knows the vocabulary.
-4. Give each format one job. Audio is good for a first pass, an infographic for a process or calculation, a video for a sequence or a common misreading, and a quiz for recall.
+4. Give each format one job. Audio is good for a first pass, an infographic for a process or calculation, a video for a sequence or a common misreading, and a quiz for recall. A second output on the same idea needs a different job, such as practice after explanation.
 5. Split anything over about 30 minutes into sittings.
 
 ## Practice

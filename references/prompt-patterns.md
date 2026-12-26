@@ -31,6 +31,16 @@ One-minute introduction, plain-language explainer, the most misread idea, step-b
 
 Give audio and video the same guards as the visuals, because the script is written separately. A guarded prompt doesn't replace reviewing the finished narration and screen.
 
+## Optional formats
+
+Use one when it does a job the core formats can't. Availability varies by account, age, plan and device, so check the learner's Studio panel or chat first and name a fallback.
+
+| Format | Fits | Skip it when | Watch for |
+|---|---|---|---|
+| Comic | A short sequence of events or a common mistake, shown through people | The point is a number, a table or exact wording | Invented dialogue, and panel order that implies a required step |
+| Interactive site | Exploring, filtering or changing an input | The learner would only read it once | Wrong results from a control, and who can open a shared link |
+| Immersive audio | A scene or several viewpoints, for a learner who would listen | A plain overview already does the job | Invented characters or drama heard as fact |
+
 ## Chat and recall
 
 Pretest, vocabulary cards, scenario cards, mixed quiz. A judgment quiz can cover tradeoffs with no single right answer. Include a question whose answer is "the sources don't settle this" when that's true.

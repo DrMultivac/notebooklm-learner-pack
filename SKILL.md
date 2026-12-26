@@ -2,7 +2,7 @@
 name: notebooklm-learner-pack
 description: Build a short, source-checked learning path for NotebookLM (Gemini Notebook) on any topic. Use for a learner pack, prompt pack or learner site, or to learn from a new rule, paper or meeting.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # NotebookLM Learner Pack
@@ -78,6 +78,10 @@ Start with these defaults too:
 
 Leave a default when the learner's needs or a direct request call for it, such as 2 steps, 10 steps or audio only. Record the reason in `default_exceptions` in `pack.json`, and tell the person in one line what they give up, such as a core that runs past their time. Don't drop a default just to save work, and don't talk the person out of a clear request.
 
+**Make a small set, not a gallery.** Give each output one job the others don't do, and place it in the order the learner needs it. If two outputs would teach the same thing, keep the clearer one. Restyled versions of one image or several cuts of one overview don't add learning.
+
+Comics, interactive sites and immersive audio are options, never required. Suggest one only when you can finish the sentence "this helps the learner because". See `references/prompt-patterns.md` for when each fits.
+
 See `references/learning-design.md` for the reasons.
 
 ## 4. Offer depth without pushing it
@@ -124,7 +128,7 @@ A passing check shows that the quotes exist and known errors are absent. It does
 A correct prompt can still produce a wrong picture, slide, audio or video. In a video, the narration can be wrong while the visual is right, or the other way round. Before anything the notebook makes is shared:
 
 1. **Cover all of it.** Read every slide with its notes. For audio, check the narration from start to finish. For video, check the full narration and everything on screen, scene by scene. A transcript with timestamps helps, but listen to any name, number or key term it may have misheard.
-2. **Match it to the sources.** List every spoken or shown number, date, name, heading, label, arrow and claim, with its timestamp or slide. Match each to an exact passage, including the conditions and exceptions that go with it.
+2. **Match it to the sources.** Confirm the primary sources are still current, then list every spoken or shown number, date, name, heading, label, arrow and claim, with its timestamp or slide. Match each to an exact passage, including the conditions and exceptions that go with it. Label any difference the sources don't settle as unresolved.
 3. **Compare sound and picture.** Flag any scene where the narration and the screen disagree, or where one drops a condition the other states.
 4. **Check what it implies**, such as a gate, an order, a requirement, or an open question told as settled.
 5. **Log what was covered.** List every output when it's made, because the checker can't find one nobody listed. Record the reviewer, date, decision and what was checked in full. List the gaps. Log the file's `--file-id`, or a cloud item's id and fixed version, so a later change shows (see `references/pack-format.md`).
@@ -132,6 +136,8 @@ A correct prompt can still produce a wrong picture, slide, audio or video. In a 
 Checking the prompt, a summary, a few still frames or a short clip is not a full review. If you can't play or transcribe the whole output, say which parts you didn't check and call the review partial. Never fill a gap by assuming.
 
 A fresh reader catches more: use a new chat with only the output and the sources, or a person who didn't make it. This is a check, not an extra approval step. Report what you found, and ask the person only when a finding needs their decision or they want to sign off. Keep an output that is unreviewed, partly reviewed or marked "Needs correction" out of the core, and label it that way wherever it appears.
+
+**Keep the showcase clean.** Only outputs that passed this full review belong in the set you show learners. When one misleads, make a narrow replacement: keep the idea that worked, change only the wrong words or parts, and review the whole new output. Take the old one out of the showcase and log it as "Rejected" with the name of its replacement. A replacement isn't approved because the original was close.
 
 For an output with an error, record what's wrong and add a regression rule. Don't claim which model or step caused it unless you have evidence.
 

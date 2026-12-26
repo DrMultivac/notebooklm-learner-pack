@@ -27,6 +27,7 @@ RECALL = {"pretest", "quiz"}
 DEFAULTS = {"steps", "time", "formats", "recall", "later_review"}
 # What a full review of each output covers
 FULL_REVIEW = {"audio": ("narration",), "video": ("narration", "screen", "match"), "infographic": ("screen",), "deck": ("screen", "notes"),
+               "comic": ("screen",), "site": ("screen", "controls"),
                **dict.fromkeys(("quiz", "flashcards", "report", "mind map", "table"), ("content",))}
 DECISIONS = ("approved", "needs correction", "rejected")
 UNLISTED = "Only outputs listed in pack.json are covered. The checker can't find an output nobody listed, here or in the cloud"

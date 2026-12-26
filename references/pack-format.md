@@ -12,7 +12,7 @@
 | `default_audience`, `audiences` | Each audience has `name`, `all`, and optional wording by kind such as `quiz` |
 | `guards` | Named limits, added to a prompt by listing the name in its `guards` |
 | `rule` | Source instructions added to every prompt except the pretest |
-| `formats` | Output instructions for each kind: `pretest`, `infographic`, `deck`, `audio`, `video`, `quiz` |
+| `formats` | Output instructions for each kind: `pretest`, `infographic`, `deck`, `audio`, `video`, `quiz`, and `comic` or `site` if used. Immersive audio uses `audio` |
 | `source_check` | Prompt that asks the notebook to list and date its sources |
 | `core` | Ordered prompts |
 | `default_exceptions` | Optional reasons for leaving a learning default, by name: `steps`, `time`, `formats`, `recall`, `later_review`. For example `{"formats": "The learner asked for audio only"}`. The checker still shows the departure |
@@ -42,9 +42,11 @@
 | `audio` | `narration` |
 | `deck` | `screen`, `notes` |
 | `infographic` | `screen` |
+| `comic` | `screen` (every panel, caption and line of dialogue) |
+| `site` | `screen` (every view), `controls` (each control tried and its result checked) |
 | `quiz`, `flashcards`, `report`, `mind map`, `table` | `content` |
 
-Put anything missed in `gaps`, as text, and leave it out when there's nothing. `decision` is `Approved`, `Needs correction` or `Rejected`; only `Approved` counts as approved. Dates are YYYY-MM-DD. The checker flags anything missing, unknown or in the wrong form, and never treats it as reviewed.
+Put anything missed in `gaps`, as text, and leave it out when there's nothing. `decision` is `Approved`, `Needs correction` or `Rejected`; only `Approved` counts as approved. For a replaced output, use `Rejected` and name the replacement in `notes`. Dates are YYYY-MM-DD. The checker flags anything missing, unknown or in the wrong form, and never treats it as reviewed.
 
 List every output when it's made, even before review. The checker can't find one nobody listed, on disk or in the cloud, and says so on every run. Before delivery, compare the log with the notebook's own list of outputs. This log stays in pack.json and is left out of the page.
 

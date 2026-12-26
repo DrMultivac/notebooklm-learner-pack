@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.0 (2026-12-26)
+
+### Changed
+- Guidance favors a small, sequenced set in which each output has its own job, over near-duplicate versions
+- Output review confirms the primary sources are still current and labels differences they don't settle
+- Misleading or replaced outputs stay out of the showcase. A narrow replacement keeps the useful idea and gets its own full review
+
+### Added
+- Comics, interactive sites and immersive audio as optional formats, with when to use or skip each
+- `comic` and `site` as kinds in the output log
+
 ## 2.0.0 (2026-12-26)
 
 ### Changed
