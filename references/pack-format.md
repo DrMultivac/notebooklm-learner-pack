@@ -13,6 +13,8 @@
 | `guards` | Named limits, added to a prompt by listing the name in its `guards` |
 | `rule` | Source instructions added to every prompt except the pretest |
 | `formats` | Output instructions for each kind: `pretest`, `infographic`, `deck`, `audio`, `video`, `quiz`, and `comic` or `site` if used. Immersive audio uses `audio` |
+| `briefings` | Short reading before the steps: `title`, `points` (each with `text` and `claims`) and `sitting`. One whose `sitting` matches a step's appears at the start of that part |
+| `versions` | Optional `light` and `full`. See below |
 | `agent` | Optional instruction the learner can give an agent: `prompt`, and `limits`, a list of what hasn't been tested or may not work. See below |
 | `time_basis` | What supports each time shown: `learner` for `minutes`, `setup` for `setup_minutes` |
 | `setup_minutes` | Optional time to build and load the notebook. Needs `time_basis.setup` |
@@ -32,6 +34,15 @@
 | `rule_sets` | Optional names of rule sets this pack expects. The checker warns when one isn't loaded |
 
 **Prompt:** `id`, `kind`, `format`, `title`, `core`, `claims`, `guards`, optional `look` and `minutes`. `minutes` is the learner's own time, shown as approximate; leave it out when nothing supports it. A core prompt also needs `sitting`, `objectives`, `why` and `after`, with an optional `answer`; use `recall: false` when `after` isn't a memory task, and `delay_days` for a later review. A library prompt needs `use_when`.
+
+**Studio help:** the page shows where to paste each prompt, from `scripts/compose.js`. Add `settings` with the choices for this prompt, or for a site the values to test and the right results, and `fallback` to replace the built-in one. Kinds: `pretest`, `chat`, `audio`, `site`, `comic`, `infographic`, `deck`, `video` and `quiz`, which also covers flashcards.
+
+**Light and full versions:** put what differs under `versions.light` and `versions.full`: `title`, `subtitle`, `learner`, `objectives`, `setup`, `path_title`, `path_lead`, `core`, `library`, `library_lead`, `briefings`, `default_audience`, `agent`, times, `default_exceptions` and `source_ids`, the sources that version uses. Everything else stays at the top level and is shared: sources, claims, guards, formats, audiences, open questions and review. A version can't change a shared part. Leave `source_ids` out to use every source.
+
+- Each version needs a `core` with `audio`, `site`, `comic`, `infographic` and `deck`, at least one briefing, and a `why` line on every source. To leave a format out at the learner's request, give the reason in `default_exceptions.required_formats`.
+- The light version needs an `eli5` audience.
+- Open questions appear in both versions, even when one side's source is only in the full one.
+- The extra defaults are `visuals`, `eli5` and `source_count`, and like the others they never fail a pack.
 
 **Source:** `id`, `short`, `title`, `file`, `url`, `version`, `date`, `status`, `tier`, `checked`, and `page_offset` when the PDF page number differs from the printed one. To show it under "Recommended sources", add `why` (one line), `publisher` and `access`: `open`, `sign-in` or `file` (the learner supplies it).
 
@@ -62,6 +73,6 @@ Tie each review to the exact thing reviewed:
 
 The checker compares bytes and reads the log. It never opens a cloud item, plays anything or confirms that a review took place.
 
-**Files made beside pack.json:** `to-review.md` is the current reading list. `reviewed.json` records who reviewed each item and when. Keep both out of what learners get.
+**Files made beside pack.json:** `to-review.md` is the current reading list, or `to-review-light.md` and `to-review-full.md`. `reviewed.json` records who reviewed each item and when. Keep both out of what learners get.
 
 For `make_pack.py --facts`, only `title`, `sources` and `claims` are needed.

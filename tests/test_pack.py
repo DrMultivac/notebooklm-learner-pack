@@ -94,7 +94,7 @@ class Structure(unittest.TestCase):
         self.assertIn("DEFAULT", run(change)[1])
 
     def test_exceptions_cannot_waive_accuracy(self):
-        self.fails(lambda p: p.update(default_exceptions={"sources": "Skip"}), "can only name")
+        self.fails(lambda p: p.update(default_exceptions={"accuracy": "Skip"}), "can only name")
 
         def change(p):
             p["default_exceptions"] = dict.fromkeys(("steps", "time", "formats", "recall", "later_review"), "Asked for")
@@ -580,12 +580,156 @@ class Agent(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "page.html"
             subprocess.run([sys.executable, ROOT / "scripts/build_pack.py", SAMPLE / "pack.json", out], check=True, capture_output=True)
+            self.assertIn("without running the source check", out.read_text(encoding="utf-8"))
+            shutil.copytree(SAMPLE, Path(d) / "s")
+            subprocess.run([sys.executable, ROOT / "scripts/make_pack.py", Path(d) / "s/pack.json", "--out", out], check=True, capture_output=True)
             self.assertEqual(out.read_text(encoding="utf-8"), (SAMPLE / "learner-pack.html").read_text(encoding="utf-8"))
+
+    def test_one_version_page_builds_without_the_checker(self):
+        with tempfile.TemporaryDirectory() as d:
+            for f in ("scripts/build_pack.py", "scripts/compose.js", "assets/pack-template.html"):
+                (Path(d) / f).parent.mkdir(exist_ok=True)
+                shutil.copy(ROOT / f, Path(d) / f)
+            subprocess.run([sys.executable, Path(d) / "scripts/build_pack.py", SAMPLE / "pack.json", Path(d) / "page.html"], check=True, capture_output=True)
 
     def test_skill_does_not_claim_connector_generation(self):
         guide = (ROOT / "references/agent-workflow.md").read_text(encoding="utf-8")
         self.assertIn("None of those tools makes Studio outputs", guide)
-        self.assertIn("haven't been tested here", guide)
+        self.assertIn("refused as early access only", guide)
+        self.assertIn("Don't say the connector can, or that it did", guide)
+
+
+PAIR = ROOT / "examples/light-and-full"
+FIVE = {"audio", "site", "comic", "infographic", "deck"}
+
+
+class Versions(unittest.TestCase):
+    """One set of checked facts, a light version and a full lesson."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name) / "pair"
+        shutil.copytree(PAIR, self.dir)
+        self.pack = json.loads((self.dir / "pack.json").read_text(encoding="utf-8"))
+
+    def run_check(self, change=lambda p: None, only=None):
+        pack = copy.deepcopy(self.pack)
+        change(pack)
+        (self.dir / "pack.json").write_text(json.dumps(pack), encoding="utf-8")
+        out = io.StringIO()
+        with redirect_stdout(out):
+            errors = check_pack.check(self.dir / "pack.json", self.dir / "sources", (), only)
+        return errors, out.getvalue()
+
+    def make(self, *args):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = make_pack.main([str(self.dir / "pack.json"), *args])
+        return code, out.getvalue()
+
+    def drop(self, name, kind):
+        def change(p):
+            v = p["versions"][name]
+            v["core"] = [s for s in v["core"] if s["kind"] != kind]
+        return change
+
+    def test_both_versions_pass_on_their_defaults(self):
+        errors, out = self.run_check()
+        self.assertEqual(errors, 0, out)
+        self.assertNotIn("DEFAULT", out)
+        self.assertNotIn("without saying so", out)
+
+    def test_each_required_format_is_enforced_in_each_version(self):
+        for name in ("light", "full"):
+            for kind in FIVE:
+                errors, out = self.run_check(self.drop(name, kind), name)
+                self.assertGreater(errors, 0)
+                self.assertIn(f"needs {check_pack.REQUIRED[kind]}", out)
+
+    def test_learner_can_ask_to_leave_a_format_out(self):
+        def change(p):
+            self.drop("light", "comic")(p)
+            p["versions"]["light"]["default_exceptions"] = {"required_formats": "The learner asked for no comics"}
+        errors, out = self.run_check(change, "light")
+        self.assertEqual(errors, 0, out)
+        self.assertRegex(out, "OVERRIDE .*Comic.*no comics")
+
+    def test_light_is_curated_plain_and_keeps_every_open_question(self):
+        light, full = (check_pack.version(self.pack, n) for n in ("light", "full"))
+        self.assertEqual(light["default_audience"], "eli5")
+        self.assertNotIn("Older", {s["status"] for s in light["sources"]})
+        self.assertIn("Older", {s["status"] for s in full["sources"]})
+        self.assertEqual([c["title"] for c in light["conflicts"]], [c["title"] for c in full["conflicts"]])
+        self.assertGreater(len(full["core"]), len(light["core"]))
+        self.assertEqual({b["sitting"] for b in full["briefings"]} - {p["sitting"] for p in full["core"]}, set())
+
+    def test_prompt_cannot_use_a_source_the_version_leaves_out(self):
+        errors, out = self.run_check(lambda p: p["versions"]["light"]["core"][1]["claims"].append("oldrate"), "light")
+        self.assertGreater(errors, 0)
+        self.assertIn("unknown claim oldrate", out)
+
+    def test_versions_cannot_change_shared_parts(self):
+        for key in ("claims", "guards", "conflicts", "review"):
+            with self.assertRaises(SystemExit):
+                self.run_check(lambda p: p["versions"]["light"].update({key: []}))
+        with self.assertRaises(SystemExit):
+            self.run_check(lambda p: p["versions"]["light"].update(source_ids=["policy", "nope"]))
+
+    def test_briefing_lines_need_checked_facts(self):
+        errors, out = self.run_check(lambda p: p["versions"]["full"].update(briefings=[]))
+        self.assertIn("needs a briefing", out)
+        errors, out = self.run_check(lambda p: p["versions"]["full"]["briefings"][0]["points"][0].update(claims=[]))
+        self.assertGreater(errors, 0)
+        self.assertIn("point without text or mapped claims", out)
+
+    def test_proposed_source_must_be_called_proposed(self):
+        def change(p):
+            p["versions"]["light"]["briefings"][0]["points"][2]["text"] = "The yearly limit is 30."
+        self.assertIn("proposed or draft source without saying so", self.run_check(change, "light")[1])
+
+    def test_site_prompt_starts_in_chat(self):
+        for name in ("light", "full"):
+            for p in self.pack["versions"][name]["core"]:
+                if p["kind"] == "site":
+                    self.assertTrue(p["core"].startswith("Make a site"))
+        def change(p):
+            next(s for s in p["versions"]["light"]["core"] if s["kind"] == "site")["core"] = "Show a calculator."
+        self.assertIn('begin its prompt with "Make a site"', self.run_check(change, "light")[1])
+
+    def test_pages_are_current_linked_and_show_their_limits(self):
+        self.assertEqual(self.make()[0], 0)
+        for name, other in (("light", "full"), ("full", "light")):
+            page = (self.dir / f"learner-pack-{name}.html").read_text(encoding="utf-8")
+            self.assertEqual(page, (PAIR / f"learner-pack-{name}.html").read_text(encoding="utf-8"))
+            for text in (f"learner-pack-{other}.html", "No person has reviewed this pack yet", "Plus MCP", "On your own", "has no tool that makes audio, sites, comics, infographics or slides"):
+                self.assertIn(text, page)
+
+    def test_reading_a_fact_counts_for_both_versions_but_a_prompt_only_for_its_own(self):
+        self.make("--reviewed-by", "Test Reader", "--only", "earn,L4")
+        light, full = ((self.dir / f"to-review-{n}.md").read_text(encoding="utf-8") for n in ("light", "full"))
+        self.assertNotIn("| earn |", light + full)
+        self.assertNotIn("### L4:", light)
+        self.assertIn("### F4:", full)
+        page = (self.dir / "learner-pack-light.html").read_text(encoding="utf-8")
+        self.assertRegex(page, r"2 of \d+ items read by Test Reader")
+        self.assertIn("The rest haven't been reviewed by a person", page)
+
+    def test_every_step_says_where_to_paste_it(self):
+        code = (ROOT / "scripts/compose.js").read_text() + "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0)).map(howTo)))"
+        steps = [p for v in self.pack["versions"].values() for p in v["core"]]
+        for p, how in zip(steps, json.loads(subprocess.run(["node", "-e", code], input=json.dumps(steps), capture_output=True, text=True, check=True).stdout)):
+            self.assertIn("chat" if p["kind"] in ("site", "chat", "pretest") else "Studio", how[0])
+            if p["kind"] in FIVE:
+                self.assertEqual(len(how), 3, p["id"])
+
+    def test_original_eli5_wording_is_kept(self):
+        guide = (ROOT / "references/audience-lenses.md").read_text(encoding="utf-8")
+        saved = json.loads(guide.split("```json\n")[1].split("```")[0])["eli5"]
+        self.assertEqual(saved, self.pack["audiences"]["eli5"])
+        for key, words in (("all", "concrete analogies (recipes, schools, neighborhoods, sports)"), ("deck", "Use a concrete analogy on every slide."),
+                           ("audio", "Conversational, plain language."), ("video", "a ball game, a recipe, a neighborhood"), ("quiz", "obviously wrong rather than tricky")):
+            self.assertIn(words, saved[key])
 
 
 class Files(unittest.TestCase):

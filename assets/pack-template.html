@@ -11,6 +11,7 @@ button,select{font-size:15px;font-weight:500;border:1px solid var(--deep);backgr
 .aud{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 22px}
 .step{display:grid;grid-template-columns:56px 1fr;gap:18px;padding:24px 0;border-top:1px solid var(--line)}.n{font-weight:700;font-size:34px;color:var(--main);line-height:1}.step h3,.lib h3{font-size:21px;line-height:1.25}
 .m{font-size:14px;color:var(--soft);margin-bottom:3px}.after{border-left:4px solid var(--accent);padding-left:14px;margin:12px 0}.after details{border:0!important}.after summary{font-size:16px;padding:8px 0}.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.brief{background:var(--tint);border-radius:6px;padding:18px 20px;margin:14px 0}.brief h3{font-size:20px;margin-bottom:8px}.brief .src{display:block}.state{border:1px solid var(--line);border-radius:6px;padding:16px 20px;margin-top:26px}.state p{max-width:760px}.how{font-size:16px;padding-left:20px;margin-top:12px}
 .sit{font:700 16px var(--display);background:var(--tint);padding:9px 14px;border-radius:6px;margin-top:20px}.sit+.step{border-top:0}
 pre{font:400 15.5px/1.5 var(--body);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--tint);border-radius:6px;padding:14px 16px;margin-top:12px}
 details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:700;font-size:18px;padding:15px 0}.lib{padding:16px 0 20px;border-top:1px solid var(--line)}.lib p{max-width:760px}
@@ -20,9 +21,9 @@ footer{background:var(--deep);color:#fff;padding:28px 0;font-size:15.5px}
 @media(max-width:700px){.in{padding:0 18px}.two{grid-template-columns:1fr;gap:26px}.step{grid-template-columns:36px 1fr;gap:10px}.n{font-size:26px}}
 </style></head><body>
 <header><div class="in" id="H"></div><div class="hero" id="HERO" hidden></div></header>
-<main><section><div class="in two" id="INTRO"></div></section>
+<main><section><div class="in two" id="INTRO"></div><div class="in" id="STATE"></div></section>
 <section id="RS" hidden style="background:var(--tint)"><div class="in"><h2>Recommended sources</h2><p class="lead">Open each one at its publisher. Check that the version and status still match.</p><div id="REC"></div></div></section>
-<section id="AS" hidden><div class="in"><h2>Have an agent set it up</h2><p class="lead">Give this to an agent that can browse or use your notebook. It includes the sources, the prompts for the audience chosen below and the checks.</p><div id="AGENT" style="display:grid;gap:18px"></div></div></section>
+<section id="AS" hidden><div class="in"><h2>Set up your notebook</h2><p class="lead">Both ways lead to the same steps.</p><div class="two"><div><h3>On your own</h3><p class="lead">No connector needed.</p><div id="SELF"></div></div><div><h3>Plus MCP, with an agent</h3><p class="lead">An agent with a notebook connector can load the sources. Google’s connector has no tool that makes audio, sites, comics, infographics or slides. Those still start in the notebook.</p><div id="AGENT" style="display:grid;gap:18px"></div></div></div></div></section>
 <section class="dark"><div class="in"><h2>Before you start: check the sources</h2><p class="lead" id="CL">Paste this into the notebook chat once your sources are loaded.</p><div id="CHECK"></div></div></section>
 <section><div class="in"><h2 id="PT"></h2><p class="lead" id="PL"></p><div class="aud"><label for="A">Written for</label><select id="A"></select></div><div id="CORE"></div></div></section>
 <section style="background:var(--tint)"><div class="in"><h2>What the sources leave open</h2><p class="lead">Don’t let the notebook settle these for you.</p><div id="OPEN"></div></div></section>
@@ -43,19 +44,21 @@ const list=(a,t='ul')=>add(el(t),...a.map(x=>el('li','',x)));
 function link(t,u){if(!u)return el('span','',t);const a=el('a','',t);a.href=u;return a}
 function table(head,rows,label){const w=el('div','tw'),t=el('table');w.tabIndex=0;w.setAttribute('role','region');w.setAttribute('aria-label',label);const h=el('tr');add(h,...head.map(x=>el('th','',x)));add(t,add(el('thead'),h),add(el('tbody'),...rows.map(r=>add(el('tr'),...r.map(c=>add(el('td'),c))))));return add(w,t)}
 const time=p=>p.minutes?' · about '+p.minutes+' min of your time':'';
-const manual=(get,label)=>P.agent?details('Run or change this prompt yourself',prompt(get,label)):prompt(get,label);
+const how=p=>{const x=list(howTo(p));x.className='how';return x};
+const manual=(get,p)=>P.agent&&!P.version?details('Run or change this prompt yourself',how(p),prompt(get,p.title)):add(el('div'),how(p),prompt(get,p.title));
+const brief=b=>add(el('div','brief'),el('h3','',b.title),add(el('ul'),...b.points.map(x=>add(el('li'),x.text,el('span','src',cites(x.claims))))));
 function details(t,...k){return add(el('details'),el('summary','',t),...k)}
 const S=Object.fromEntries(P.sources.map(s=>[s.id,s])),C=Object.fromEntries(P.claims.map(c=>[c.id,c]));
 const cite=c=>S[c.source].short+(c.page?', p. '+c.page:'')+(c.section?(c.page?', ':' ')+c.section:'');
 const cites=ids=>[...new Set(ids.map(i=>cite(C[i])))].join('; ');
 function render(){
- $('CORE').replaceChildren();let sit='';P.core.forEach((p,i)=>{if(p.sitting!==sit){sit=p.sitting;$('CORE').append(el('div','sit',sit))}
-  const d=el('div');add(d,el('div','m',p.format+time(p)),el('h3','',p.title),el('p','',p.why),manual(()=>compose(P,p,lens),p.title));
+ $('CORE').replaceChildren();let sit='';const B=P.briefings||[],parts=P.core.map(p=>p.sitting);$('CORE').append(...B.filter(b=>!parts.includes(b.sitting)).map(brief));P.core.forEach((p,i)=>{if(p.sitting!==sit){sit=p.sitting;$('CORE').append(el('div','sit',sit),...B.filter(b=>b.sitting===sit).map(brief))}
+  const d=el('div');add(d,el('div','m',p.format+time(p)),el('h3','',p.title),el('p','',p.why),el('p','src','Rests on: '+cites(p.claims)),manual(()=>compose(P,p,lens),p));
   if(p.after){const a=el('div','after');add(a,el('strong','',(p.recall===false?'Then: ':'Then, without looking: ')),p.after);if(p.answer)add(a,details('Check your answer',el('p','',p.answer)));add(d,a)}
   $('CORE').append(add(el('div','step'),el('div','n',i+1),d))});
- if(P.agent)$('AGENT').replaceChildren(prompt(()=>agentBrief(P,lens),'agent setup'),...(P.agent.limits||[]).length?[list(P.agent.limits)]:[],details('Set it up yourself instead',...setup()));
+ if(P.agent)$('AGENT').replaceChildren(prompt(()=>agentBrief(P,lens),'agent setup'),...(P.agent.limits||[]).length?[list(P.agent.limits)]:[]);
  const open=[...document.querySelectorAll('#LIB details[open]>summary')].map(x=>x.textContent);
- if(P.library.length)$('LIB').replaceChildren(...P.library.map(g=>{const d=details(g.need+' ('+g.items.length+')',...g.items.map(p=>add(el('div','lib'),el('div','m',p.format+time(p)),el('h3','',p.title),el('p','',p.use_when),el('p','src',cites(p.claims)),prompt(()=>compose(P,p,lens),p.title))));d.open=open.includes(g.need+' ('+g.items.length+')');return d}))}
+ if(P.library.length)$('LIB').replaceChildren(...P.library.map(g=>{const d=details(g.need+' ('+g.items.length+')',...g.items.map(p=>add(el('div','lib'),el('div','m',p.format+time(p)),el('h3','',p.title),el('p','',p.use_when),el('p','src',cites(p.claims)),how(p),prompt(()=>compose(P,p,lens),p.title))));d.open=open.includes(g.need+' ('+g.items.length+')');return d}))}
 document.title=P.title+' | '+P.brand;
 if(P.theme.logo){const i=el('img');i.alt=P.brand;i.src=P.theme.logo;$('H').append(i)}add($('H'),el('h1','',P.title),el('p','',P.subtitle));
 if(P.theme.hero){$('HERO').hidden=false;$('HERO').style.backgroundImage='url('+P.theme.hero+')';$('HERO').setAttribute('role','img');$('HERO').setAttribute('aria-label',P.theme.hero_alt||'')}
@@ -63,7 +66,8 @@ const setup=()=>[list(P.setup,'ol'),P.setup_minutes?el('p','m','Setup takes abou
 add($('INTRO'),add(el('div'),el('h2','','By the end, you can'),list(P.objectives.map(o=>o.text))),P.agent?null:add(el('div'),el('h2','','Set up'),...setup()));
 const rec=P.sources.filter(s=>s.why),ways={open:'Open to read','sign-in':'Needs a sign-in',file:'You supply the file'};
 if(rec.length){$('RS').hidden=false;$('REC').append(...rec.map(s=>add(el('div','lib'),el('div','m',s.status+' · '+s.publisher),add(el('h3'),link(s.title,s.url)),el('p','',s.why),el('p','src','Version '+s.version+' · '+s.date+' · '+ways[s.access]+' · checked '+s.checked))))}
-if(P.agent){$('AS').hidden=false;$('CL').textContent='The agent instruction above includes this. If you set up the notebook yourself, paste it into the chat once your sources are loaded.'}
+add($('STATE'),add(el('div','state'),el('h3','','Where this pack stands'),el('p','',P.reviewed),el('p','',(P.conflicts.length?P.conflicts.length+(P.conflicts.length===1?' question stays open or disputed':' questions stay open or disputed')+' in the sources, listed below. ':'')+'Anything the notebook makes is unreviewed until a person checks all of it.'),P.other&&link(P.other.text,P.other.url)));
+if(P.agent){$('AS').hidden=false;add($('SELF'),...setup());$('CL').textContent='The agent instruction above includes this. If you set up the notebook yourself, paste it into the chat once your sources are loaded.'}
 $('CHECK').append(prompt(()=>P.source_check,'source check'));
 $('PT').textContent=P.path_title;$('PL').textContent=P.path_lead;
 for(const k in P.audiences){const o=el('option','',P.audiences[k].name);o.value=k;$('A').append(o)}$('A').value=lens;$('A').onchange=e=>{lens=e.target.value;render()};

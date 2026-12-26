@@ -1,6 +1,6 @@
 # Prompt patterns
 
-A menu, not a quota. Pick a pattern because it serves an objective. Replace every general word with the topic's real terms.
+Every light or full pack needs an Audio Overview, Site, Comic, Infographic and Slide Deck prompt. Beyond that this is a menu. Pick a pattern because it serves an objective. Replace every general word with the topic's real terms.
 
 ## Images
 
@@ -31,15 +31,21 @@ One-minute introduction, plain-language explainer, the most misread idea, step-b
 
 Give audio and video the same guards as the visuals, because the script is written separately. A guarded prompt doesn't replace reviewing the finished narration and screen.
 
-## Optional formats
+## The five required formats
 
-Use one when it does a job the core formats can't. Availability varies by account, age, plan and device, so check the learner's Studio panel or chat first and name a fallback.
-
-| Format | Fits | Skip it when | Watch for |
+| Format | Does best | A specific prompt names | Watch for |
 |---|---|---|---|
-| Comic | A short sequence of events or a common mistake, shown through people | The point is a number, a table or exact wording | Invented dialogue, and panel order that implies a required step |
-| Interactive site | Exploring, filtering or changing an input | The learner would only read it once | Wrong results from a control, and who can open a shared link |
-| Immersive audio | A scene or several viewpoints, for a learner who would listen | A plain overview already does the job | Invented characters or drama heard as fact |
+| Audio Overview | The whole topic in order, or one rule talked through | The order, the example to work, and what to say is unsettled | A dropped condition, or drama added to a rule |
+| Site | Trying an input, sorting cases, exploring a table | Each control, its range, the arithmetic, the starting values and what to show at the edges | Wrong results. Test values you worked out by hand |
+| Comic | A short sequence of events, or a common mistake | Each panel, the invented people, and the rule each panel shows | Invented quotes, or panel order that implies a required step |
+| Infographic | One process, comparison, decision or calculation | Every box, number and label, and the gate or exception | Arrows that add a step, and text too small to read |
+| Slide Deck | A walk-through in order | What each slide says, by number, and what goes in the notes | Rules that lose their conditions in a short bullet |
+
+**Too general:** "Make an infographic about tool credits."
+
+**Specific:** "Draw the FAQ's example as a left-to-right path: 4 volunteer hours, 8 credits, trade 5, get 3 more days on one loan, 3 credits left. Put a gate just before the extra days that asks 'Has anyone else reserved this tool?'"
+
+Immersive audio is an extra, for a learner who would enjoy a scene with several voices. Characters and drama in it can be heard as fact.
 
 ## Chat and recall
 

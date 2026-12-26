@@ -1,19 +1,35 @@
 ---
 name: notebooklm-learner-pack
-description: Build a short, source-checked learning path for NotebookLM (Gemini Notebook) on any topic. Use for a learner pack, prompt pack or learner site, or to learn from a new rule, paper or meeting.
+description: Build a source-checked learner pack for NotebookLM (Gemini Notebook) on any topic, as a light ELI5 version, a full lesson, or both. Use for a learner pack, prompt pack or learner site, or to learn from a new rule, paper or meeting.
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
 ---
 
 # NotebookLM Learner Pack
 
 Take a named learner through a topic in a few short steps. You find the sources, set up the notebook and run the prompts where your tools allow. You also give the learner one HTML page with the sources, the steps and every prompt, so they can run or adapt any of it by hand. Every prompt rests on passages you checked in the sources.
 
-**Default: 3 to 7 core steps that fit the learner's time.** This is a starting point, not a quota. Use fewer or more when the learner needs it or the person asks, and say why. If an older reference file in this folder mentions 24 or 29 fixed slots, ignore that count. If a reference file named below is missing, this page is enough to work from.
+## Light or full
+
+| | Light | Full |
+|---|---|---|
+| For | Someone who wants the idea quickly, in plain words | Someone who wants a complete lesson |
+| Wording | Opens in ELI5 | Opens in the learner's own level, with ELI5 one click away |
+| Core | 5 to 7 steps | 8 to 16 steps in named parts |
+| Sources | The few that control the answer | Those, plus history, proposals and older material people still quote |
+| Briefings | One, of three to five lines | One at the start of each part |
+
+Both have Audio Overview, Site, Comic, Infographic and Slide Deck prompts, recall practice, a later review, open questions and a human review step. A full lesson usually has several infographics.
+
+Use the version the person asks for. If they don't say, make the light one and offer the full lesson in one line. If they want both, build both from one set of checked facts, so a correction reaches each. `examples/light-and-full/` in the public repository shows the pair.
+
+The step counts are a starting point, not a quota. Use fewer or more when the learner needs it or the person asks, and say why. If an older reference file in this folder mentions 24 or 29 fixed slots, ignore that count. If a reference file named below is missing, this page is enough to work from.
 
 NotebookLM is now called Gemini Notebook. Use the name the person uses, and mention the other once.
 
 ## Run it for the learner
+
+The page shows two ways to set up. **On your own** needs no connector. **Plus MCP** has an agent load the sources through a notebook connector. Google's connector can't make Studio outputs, so on both paths those start in the notebook.
 
 Do the setup yourself by default. Use the connector, browser or computer tools you have to find, open and add sources, then generate the core outputs. The learner's effort should go to learning, not to copying prompts. Read `references/agent-workflow.md` before you start. It covers which tool to try, what to ask first and the known limits.
 
@@ -30,6 +46,8 @@ A wrong fact is quick to fix in one line and slow to fix once it's in thirty pro
 2. **Core only.** Write and check the core with no library, then load the notebook and generate from it. Offer more depth in one line, and name two or three prompts that would suit this learner.
 3. **More when asked.** Add optional prompts in the group the person needs. If they asked for a comprehensive pack at the start, build it, but still check the facts first.
 
+If they asked for the full lesson, build it part by part in the same way.
+
 Skip a pass when the request calls for it. Never skip the source checks.
 
 ## 1. Set the learner and goal
@@ -41,7 +59,7 @@ Work out these from the request, and ask one question only if a wrong guess woul
 - How much time they have (assume 60 minutes over a few sittings)
 - Brand voice, if any (see `references/brand-voices.md`)
 
-Set the default audience from the learner. Don't default to operators.
+Set the default audience from the learner. The light version opens in ELI5. Don't default to operators.
 
 ## 2. Check the sources before writing prompts
 
@@ -50,7 +68,8 @@ Find and open the sources yourself where you can, starting with primary document
 1. **Inventory.** For each source record the title, publisher, version, date, effective date, link, the day you checked it, and whether it's current, older or proposed. Add one line on why it's recommended. Take these from the document itself, not a search result.
 2. **Rank.** For rules: regulation text as amended, then the rule's explanation, then specifications, then guidance, then commentary. For research: the study itself, then reviews, then news. A lower source can explain a higher one but can't override it.
 3. **Map claims.** For every fact a prompt will rely on, save the claim, the exact quote, and the page or section. If you can't find a passage, remove the claim.
-4. **List conflicts.** Quote both sides and give a status: unresolved, waiting on the publisher, follow the higher source, wording differs, or settled by a named passage. Never settle one by guessing. Don't fill a missing date or definition.
+4. **Curate for the light version.** Keep the current sources that control the answer, usually three to seven. Leave out superseded and duplicate ones. Keep a proposed one only when it matters now, and label it.
+5. **List conflicts.** Quote both sides and give a status: unresolved, waiting on the publisher, follow the higher source, wording differs, or settled by a named passage. Never settle one by guessing. Don't fill a missing date or definition.
 
 Then reread each prompt against its passages for the errors in `references/source-checking.md`. The most common:
 
@@ -64,32 +83,35 @@ When a topic invites one of these errors, write a **guard**: a sentence or two i
 
 ## 3. Build the core path
 
-Order the steps so each prepares the next. A good default for an hour:
+Order the steps so each prepares the next. A good light core:
 
 | Step | Format | Purpose |
 |---|---|---|
 | Guess first | Chat | Five questions before studying |
-| Overview | Audio | The whole topic once |
+| Overview | Audio Overview | The whole topic once |
+| One case | Comic | A person meets the rule, or makes the common mistake |
 | Hardest calculation or process | Infographic | One worked example |
-| Most misread idea | Video or infographic | What it means and what it doesn't |
-| Mixed quiz | Quiz | Recall across all objectives |
-| Later review | Flashcards | Two or three days later, then about two weeks later |
+| Try it | Site | Change an input, or sort cases, and see the result |
+| Settled or not | Slide Deck | What's adopted, proposed and unanswered |
+| Later review | Quiz or flashcards | Two or three days later, then about two weeks later |
+
+For a full lesson, split the topic into three to five parts. Start each part with its briefing, then explain, show and practice. Give the lesson deck the whole walk-through, and give each hard idea its own visual. Add a worked case and a teach-back in chat.
 
 Change it to fit the learner. In every core, each step serves a named objective and every objective is covered.
 
 Start with these defaults too:
 
-- 3 to 7 steps that fit the learner's time
-- At least two formats that do different jobs, not the same content restyled
+- A core that fits the learner's time
+- Visuals for at least half of the steps. When you're unsure, show it
 - Learner time kept apart from setup time, and either one left out when nothing supports it
 - Something to recall or do without looking after each main step
 - One review on a later day
 
 Leave a default when the learner's needs or a direct request call for it, such as 2 steps, 10 steps or audio only. Record the reason in `default_exceptions` in `pack.json`, and tell the person in one line what they give up, such as a core that runs past their time. Don't drop a default just to save work, and don't talk the person out of a clear request.
 
-**Make a small set, not a gallery.** Give each output one job the others don't do, and place it in the order the learner needs it. If two outputs would teach the same thing, keep the clearer one. Restyled versions of one image or several cuts of one overview don't add learning.
+**All five formats, five different jobs.** Include an Audio Overview, Site, Comic, Infographic and Slide Deck in the core. Leave one out only when the learner asks, and record why. Lean toward more visuals, but give each one an idea the others don't cover. Restyled versions of one image don't add learning. See `references/prompt-patterns.md` for what each does best.
 
-Comics, interactive sites and immersive audio are options, never required. Suggest one only when you can finish the sentence "this helps the learner because". See `references/prompt-patterns.md` for when each fits.
+**Briefings.** Write these yourself from the checked facts, because a learner needs a few plain lines before a visual makes sense. Every line maps to a claim and says whether it's proposed or unanswered.
 
 See `references/learning-design.md` for the reasons.
 
@@ -97,7 +119,7 @@ See `references/learning-design.md` for the reasons.
 
 Start with an empty library (`[]`). When the person wants more, put extra prompts in an optional library, closed by default and grouped by what the person is trying to do ("Brief leadership", "Check a rule"). Each one says when to use it and how long it takes. Include only prompts that earn their place. `references/prompt-patterns.md` is a menu to draw from.
 
-If the person asks for the full or comprehensive set, build a large library and open it by default. Keep the short core at the top.
+A full lesson is a longer core, not a bigger library. If the person wants many extra prompts as well, build a large library and open it by default. Keep the core at the top.
 
 ## 5. Write the prompts
 
@@ -106,7 +128,9 @@ If the person asks for the full or comprehensive set, build a large library and 
 - Label invented examples as invented
 - No dramatic openings or hype
 - Tell the notebook to use only its sources, cite page or section, quote both sides of a conflict and say "not stated in the sources" when an answer is missing
-- Use the audience wording in `references/audience-lenses.md`. An audience changes vocabulary and emphasis, never the facts
+- Give each prompt its Studio settings, such as length or orientation, and for a site or calculation the values to test. The page adds where to paste it (see `references/studio-guide.md`)
+- Begin a site prompt with "Make a site", because sites start in the chat
+- Use the audience wording in `references/audience-lenses.md`. Copy the ELI5 set as written, changing only the topic's words. An audience changes vocabulary and emphasis, never the facts
 - Match the prompt to the output: images need few words, audio needs no layout notes
 
 ## 6. Build and check
@@ -116,6 +140,8 @@ Fill in `pack.json` (see `references/pack-format.md`), then run one command:
 ```bash
 python scripts/make_pack.py pack.json --sources SOURCE_FOLDER --out learner-pack.html
 ```
+
+A pack with both versions gets a page and a reading list for each, linked to each other. Add `--version light` or `--version full` to make one. If your copy of the script doesn't know `--version`, the install is out of date, so make a separate `pack.json` for each version.
 
 It checks the whole pack every time, builds the page, and writes `to-review.md`: the facts, prompts and page changes nobody has reviewed in their current form.
 

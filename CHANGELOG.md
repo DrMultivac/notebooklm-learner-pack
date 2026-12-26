@@ -1,6 +1,22 @@
 # Changelog
 
-## 2.2.0 (unreleased)
+## 2.3.0 (unreleased)
+
+### Changed
+- Audio Overview, Site, Comic, Infographic and Slide Deck are now part of every light or full core. In 2.1.0, comics and sites were optional
+- Packs lean toward visuals, with a different idea for each
+- ELI5 uses the original version 1 wording again, with its own wording for audio, slides, video and quizzes. Comics and sites have new ELI5 wording
+- The agent instruction handles connectors that can't read sources back
+
+### Added
+- A light version in ELI5 and a full lesson in parts, built from one set of checked facts and linked to each other
+- Briefings, with each line tied to a passage
+- Where to paste each prompt, which settings to choose and a fallback, on the page and in `references/studio-guide.md`
+- Two setup paths on the page: on your own, and plus MCP
+- A status box: what a script checked, who has reviewed the pack, and how many questions are open
+- `--version`, a check that prompts on proposed or draft sources say so, and `examples/light-and-full/`
+
+## 2.2.0 (not released on its own)
 
 ### Changed
 - The agent finds and opens sources, loads the notebook and runs the core prompts by default, where its tools allow. Manual prompts stay as a fallback or for changes

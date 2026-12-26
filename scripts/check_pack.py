@@ -10,6 +10,8 @@ Checks structure, that every quoted passage is on the cited page, and known past
 in references/regression/ and any add-on given with --rules apply when a pack matches their applies_to
 pattern; pack.json can add regression_rules. Add-ons are optional. If pack.json names a rule set in
 rule_sets that isn't loaded, the other checks still run and a CHECK line says what was skipped. Needs node, and pdftotext or pypdf for PDFs.
+A pack with light and full versions is checked once for each. Both need an Audio Overview, Site, Comic,
+Infographic and Slide Deck prompt, unless pack.json gives the learner's reason for leaving one out.
 Core size, time, formats, recall and later review are defaults. Leaving one prints DEFAULT, or OVERRIDE
 when pack.json gives the learner's reason in default_exceptions. Neither fails the check.
 --review-text checks words transcribed from a generated output, narration included, against the same known errors. It can't
@@ -24,7 +26,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REGRESSION = HERE.parent / "references/regression"
 RECALL = {"pretest", "quiz"}
-DEFAULTS = {"steps", "time", "formats", "recall", "later_review"}
+DEFAULTS = {"steps", "time", "formats", "recall", "later_review", "visuals", "eli5", "source_count", "required_formats"}
+# A pack can hold a light and a full version of one set of checked facts
+VERSIONS = ("light", "full")
+STEPS = {None: (3, 7), "light": (5, 7), "full": (8, 16)}
+REQUIRED = {"audio": "Audio Overview", "site": "Site", "comic": "Comic", "infographic": "Infographic", "deck": "Slide Deck"}
+VISUAL = {"site", "comic", "infographic", "deck", "video"}
+OWN = {"title", "subtitle", "learner", "objectives", "setup", "setup_minutes", "time_basis", "path_title", "path_lead", "library", "library_lead",
+       "library_open", "core", "briefings", "default_audience", "default_exceptions", "agent", "source_ids"}
 # What a full review of each output covers
 FULL_REVIEW = {"audio": ("narration",), "video": ("narration", "screen", "match"), "infographic": ("screen",), "deck": ("screen", "notes"),
                "comic": ("screen",), "site": ("screen", "controls"),
@@ -101,13 +110,67 @@ def self_test(extra=()):
     return failures
 
 
-def design_defaults(core, total, limit):
+def version(pack, name):
+    """Return one version as an ordinary pack. Facts, limits, open questions and the review step are always shared."""
+    if name is None:
+        return pack
+    own = pack["versions"][name]
+    out = {k: v for k, v in pack.items() if k != "versions"} | {k: v for k, v in own.items() if k in OWN and k != "source_ids"}
+    out["version"] = name
+    if own.get("source_ids"):
+        out["sources"] = [s for s in pack["sources"] if s["id"] in own["source_ids"]]
+        kept = {s["id"] for s in out["sources"]}
+        out["claims"] = [c for c in pack["claims"] if c["source"] in kept]
+        here = {c["id"] for c in out["claims"]}
+        # An open question is never dropped, even when one side's source is only in the other version
+        out["conflicts"] = [dict(c, claims=[x for x in c.get("claims", []) if x in here]) for c in pack["conflicts"]]
+    used = used_claims(out)
+    out["claims"] = [c for c in out["claims"] if c["id"] in used]
+    return out
+
+
+def used_claims(pack):
+    items = pack["core"] + [p for g in pack["library"] for p in g["items"]]
+    points = [x for b in pack.get("briefings", []) for x in b.get("points", [])]
+    return {c for x in items + points + pack["conflicts"] for c in x.get("claims", [])}
+
+
+def version_names(pack):
+    """Return the versions to build, or [None] for a pack with one version."""
+    found = pack.get("versions")
+    if not found:
+        return [None]
+    if not isinstance(found, dict) or not set(found) <= set(VERSIONS):
+        sys.exit("versions can only name light and full")
+    for name, own in found.items():
+        extra = set(own) - OWN
+        if extra:
+            sys.exit(f"The {name} version can't have its own {', '.join(sorted(extra))}. Both versions share facts, limits, open questions and review")
+        known = {s["id"] for s in pack["sources"]}
+        if set(own.get("source_ids", [])) - known:
+            sys.exit(f"The {name} version names unknown sources: {', '.join(sorted(set(own['source_ids']) - known))}")
+    return [n for n in VERSIONS if n in found]
+
+
+def version_defaults(pack, core):
+    """Extra defaults for a light or full version."""
+    found, name = [], pack["version"]
+    if 2 * sum(p["kind"] in VISUAL for p in core) < len(core):
+        found.append(("visuals", "Fewer than half of the core steps are visual. These packs lean toward visuals"))
+    if name == "light" and pack.get("default_audience") != "eli5":
+        found.append(("eli5", "The light version doesn't open in ELI5"))
+    if name == "light" and len(pack["sources"]) > 7:
+        found.append(("source_count", f"The light version has {len(pack['sources'])} sources. Keep the few that control the answer"))
+    return found
+
+
+def design_defaults(core, total, limit, name=None):
     """Return (name, message) where the core leaves a learning default. These are advice, never errors."""
-    found = []
-    if len(core) < 3:
-        found.append(("steps", f"Core has {len(core)} step{'s' if len(core) != 1 else ''}; 3 to 7 is the default. Check that it still covers what the learner needs"))
-    if len(core) > 7:
-        found.append(("steps", f"Core has {len(core)} steps; 3 to 7 is the default. A long core can overload the learner"))
+    found, (low, high) = [], STEPS[name]
+    if len(core) < low:
+        found.append(("steps", f"Core has {len(core)} step{'s' if len(core) != 1 else ''}; {low} to {high} is the default. Check that it still covers what the learner needs"))
+    if len(core) > high:
+        found.append(("steps", f"Core has {len(core)} steps; {low} to {high} is the default. A long core can overload the learner"))
     if total > limit:
         found.append(("time", f"Core takes {total} minutes and the learner has {limit}. This can overload the learner"))
     if len({p["kind"] for p in core}) < 2:
@@ -257,9 +320,28 @@ def output_log(pack, folder):
     return problems, notes
 
 
-def check(pack_path, source_dir, extra=()):
+def check(pack_path, source_dir, extra=(), only=None):
+    """Check a pack, or each of its versions. Returns the number of errors."""
     pack = json.loads(pack_path.read_text(encoding="utf-8"))
+    total = 0
+    names = [n for n in version_names(pack) if only in (None, n)]
+    if not names:
+        sys.exit(f"This pack has no {only} version")
+    for name in names:
+        if name:
+            print(f"== {name} version")
+        total += check_one(version(pack, name), pack_path, source_dir, extra)
+    if names != [None] and only is None:
+        used = set().union(*(used_claims(version(pack, n)) for n in names))
+        for c in pack["claims"]:
+            if c["id"] not in used:
+                print("CHECK  ", f"Claim {c['id']} is mapped but unused in every version")
+    return total
+
+
+def check_one(pack, pack_path, source_dir, extra=()):
     errors, warnings = [], []
+    name = pack.get("version")
     need = lambda ok, msg: None if ok else errors.append(msg)
     if not isinstance(pack.get("review", {}), dict):
         errors.append("review can't be read: it must be an object with steps, prompt and outputs")
@@ -280,8 +362,26 @@ def check(pack_path, source_dir, extra=()):
     need(not pack.get("setup_minutes") or str(basis.get("setup") or "").strip(), "setup_minutes needs time_basis.setup, such as a timed run. Otherwise leave it out")
     if any(p.get("minutes") for p in core) and not all(p.get("minutes") for p in core):
         warnings.append("Some core steps have no minutes, so the total is incomplete")
-    defaults = design_defaults(core, total, pack["learner"]["minutes_available"])
     reasons = pack.get("default_exceptions", {})
+    defaults = design_defaults(core, total, pack["learner"]["minutes_available"], name)
+    briefings = pack.get("briefings", [])
+    points = [(b.get("title"), x) for b in briefings for x in b.get("points", [])]
+    if name:
+        defaults += version_defaults(pack, core)
+        missing = [label for kind, label in REQUIRED.items() if kind not in {p["kind"] for p in core}]
+        if missing and str(reasons.get("required_formats") or "").strip():
+            defaults.append(("required_formats", f"The {name} core leaves out {', '.join(missing)}"))
+        else:
+            need(not missing, f"The {name} core needs {', '.join(missing)}. If the learner asked to leave one out, say why in default_exceptions.required_formats")
+        need(points, f"The {name} version needs a briefing")
+        need(name != "light" or "eli5" in pack["audiences"], "The light version needs an eli5 audience")
+        for s in pack["sources"]:
+            need(s.get("why"), f"Source {s['id']} needs a why line, so the page can show it with its status")
+            if name == "light" and re.search(r"older|superseded|withdrawn|expired|replaced", s["status"], re.I):
+                warnings.append(f"The light version includes {s['id']}, which is marked {s['status']}. Leave it to the full version unless the learner needs it")
+    for p in items:
+        if p["kind"] == "site" and not re.match(r"make (me )?an? .*?\bsite\b", p["core"], re.I):
+            warnings.append(f"{p['id']}: a site starts in the chat, so begin its prompt with \"Make a site\"")
     need(set(reasons) <= DEFAULTS, f"default_exceptions can only name {', '.join(sorted(DEFAULTS))}")
     need(all(p.get("use_when") for p in library), "Every optional prompt needs a use_when line")
     need(len({p["id"] for p in items}) == len(items), "Prompt ids repeat")
@@ -302,6 +402,13 @@ def check(pack_path, source_dir, extra=()):
         need(p.get("claims"), f"{p['id']} has no claims")
         for c in p.get("claims", []):
             need(c in claims, f"{p['id']} cites unknown claim {c}")
+    for title, x in points:
+        need(str(x.get("text") or "").strip() and x.get("claims") and all(c in claims for c in x["claims"]), f"Briefing '{title}' has a point without text or mapped claims")
+    status = {s["id"]: s["status"] for s in pack["sources"]}
+    unsettled = lambda x: any(c in claims and re.search(r"propos|draft", status.get(claims[c]["source"], ""), re.I) for c in x.get("claims", []))
+    for label, text, x in [(p["id"], " ".join([p["core"], *(pack["guards"].get(g, "") for g in p.get("guards", []))]), p) for p in items] + [(f"Briefing '{t}'", str(x.get("text") or ""), x) for t, x in points]:
+        if unsettled(x) and not re.search(r"propos|draft", text, re.I):
+            warnings.append(f"{label} uses a proposed or draft source without saying so")
     for c in pack["conflicts"]:
         need(c.get("status") and len(c.get("claims", [])) >= 1 and all(x in claims for x in c["claims"]), f"Conflict '{c['title']}' needs a status and mapped claims")
     need(pack.get("review", {}).get("steps") and pack["review"].get("prompt"), "Add the review step for generated outputs")
@@ -311,7 +418,7 @@ def check(pack_path, source_dir, extra=()):
     if {"audio", "video"} & {p["kind"] for p in items} and "narration" not in review_words:
         warnings.append("The pack makes audio or video, but its review step doesn't cover the narration")
     errors += check_claims(pack, source_dir)
-    used = {x for p in items for x in p.get("claims", [])} | {x for c in pack["conflicts"] for x in c["claims"]}
+    used = used_claims(pack)
     warnings += [f"Claim {c} is mapped but unused" for c in claims if c not in used]
 
     # Known errors, in every audience version
@@ -332,6 +439,7 @@ def check(pack_path, source_dir, extra=()):
         if max(map(len, versions)) > 2600:
             warnings.append(f"{p['id']} is long ({max(map(len, versions))} characters)")
     reading = [(c["title"], c["text"]) for c in pack["conflicts"]] + [(p["id"], " ".join(p.get(k) or "" for k in ("why", "after", "answer", "use_when"))) for p in items] + [(c["id"], c["claim"]) for c in pack["claims"]] + [("review", pack.get("review", {}).get("prompt", ""))]
+    reading += [(f"briefing {t}", str(x.get("text") or "")) for t, x in points] + [(p["id"], " ".join(p.get(k) or "" for k in ("settings", "fallback"))) for p in items]
     reading += [(f"source {s['id']}", s["why"]) for s in pack["sources"] if s.get("why")]
     if agent is not None and ok:
         # The rest of the instruction is built from parts checked above
@@ -345,6 +453,11 @@ def check(pack_path, source_dir, extra=()):
         loose = sorted({n for n in re.findall(r"\d+", p["core"]) if n not in quoted})
         if loose:
             warnings.append(f"{p['id']}: trace these numbers by hand: {', '.join(loose)}")
+
+    for title, x in points:
+        loose = sorted({n for n in re.findall(r"\d+", str(x.get("text") or "")) if n not in quoted})
+        if loose:
+            warnings.append(f"Briefing '{title}': trace these numbers by hand: {', '.join(loose)}")
 
     for e in dict.fromkeys(errors):
         print("ERROR  ", e)
@@ -381,6 +494,7 @@ if __name__ == "__main__":
     ap.add_argument("--topic")
     ap.add_argument("--rules", type=Path, action="append", default=[], help="optional rule set file or folder; repeat for more")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--version", choices=VERSIONS, help="check only this version of a pack that has two")
     ap.add_argument("--file-id", type=Path, metavar="FILE", help="print the sha256 to log when you review a generated file")
     a = ap.parse_args()
     if a.review_text:
@@ -396,4 +510,4 @@ if __name__ == "__main__":
         sys.exit(bool(self_test(a.rules)))
     if not a.pack:
         ap.error("give a pack.json or --self-test")
-    sys.exit(bool(check(a.pack, a.sources or a.pack.parent / "sources", a.rules)))
+    sys.exit(bool(check(a.pack, a.sources or a.pack.parent / "sources", a.rules, a.version)))

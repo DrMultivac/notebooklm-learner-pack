@@ -1,0 +1,1056 @@
+{
+ "schema": 3,
+ "title": "Maple Street tool credits",
+ "brand": "Learner Pack sample",
+ "subtitle": "Every fact here is invented so the example can be tested.",
+ "learner": {
+  "who": "A new member of the tool library",
+  "minutes_available": 30
+ },
+ "audiences": {
+  "eli5": {
+   "name": "ELI5",
+   "all": "Explain as if to a curious fifth grader or complete outsider. Use plain everyday language and concrete analogies (recipes, schools, neighborhoods, sports). Avoid jargon; when a technical term must appear, add a brief plain-English explanation in parentheses. Short sentences. Focus on the “what” and “why it matters,” not the technical “how.”",
+   "deck": "Explain as if to a curious fifth grader. First slide defines the topic in one plain sentence. Use a concrete analogy on every slide. No jargon without immediate plain-English paraphrase.",
+   "audio": "Explain as if to a curious fifth grader. Conversational, plain language. Concrete analogies throughout. Assume the listener knows nothing about the topic.",
+   "video": "Explain as if to a curious fifth grader. Plain language, visual analogies (a ball game, a recipe, a neighborhood). Each scene should land one simple idea.",
+   "quiz": "Explain as if to a curious fifth grader. Use plain everyday vocabulary in both the questions and the answer choices. Wrong answers should be obviously wrong rather than tricky. Explanations should use simple analogies (recipes, schools, neighborhoods).",
+   "comic": "Explain as if to a curious fifth grader. One simple idea per panel, shown through what people do. Short speech bubbles in everyday words. Use one everyday comparison, and don’t let it add a rule.",
+   "site": "Explain as if to a curious fifth grader. Use everyday words on every label and button. Show one idea per screen, and say what each result means in one short sentence."
+  },
+  "newbie": {
+   "name": "New member",
+   "all": "Write for an adult who just joined. Define each library term the first time it appears."
+  },
+  "staff": {
+   "name": "Desk staff",
+   "all": "Write for people who run the front desk. Emphasize what to check, what to record and what to tell a member. Mark suggestions as suggestions."
+  },
+  "deep": {
+   "name": "Deep dive",
+   "all": "Write for board members. Cover the wording of each section, edge cases, the proposed change and what the sources leave open."
+  }
+ },
+ "guards": {
+  "extend": "An extension is allowed only if no other member has reserved the tool.",
+  "count": "The condition count helps the library decide which tools to replace. It is not a charge or a mark against any member.",
+  "proposed": "The 30-credit limit is only proposed. The board has not voted. The adopted limit is 20 credits in a calendar year.",
+  "carry": "The sources don’t say whether unused credits carry over. Show this as unanswered."
+ },
+ "rule": "Use only this notebook’s sources. Policy 3.1 controls. Cite the section. Label anything from the proposal as proposed. If sources disagree, quote both. Write “not stated in the sources” when an answer is missing.",
+ "formats": {
+  "pretest": "Use only this notebook’s sources.",
+  "chat": "Ask one question at a time and wait for my answer. Then correct it with a citation.",
+  "audio": "Format: Audio Overview. Keep it factual and conversational. No dramatic opening. Say the section number for each rule.",
+  "infographic": "Format: one infographic with a plain title, few words and a source line naming the section.",
+  "deck": "Format: Slide Deck. One idea per slide, a visual on every slide, and the section number in small text.",
+  "comic": "Format: Comic. Title it “Invented story, real rules” and put the section number under any panel that states a rule. Don’t invent quotes from the library.",
+  "site": "Format: one interactive site. Show the section beside every rule and label every example as invented.",
+  "quiz": "Format: give a one-sentence explanation and a citation for each answer."
+ },
+ "source_check": "List every source in this notebook with its version, date and status: adopted, guidance, proposed or older. Then quote what each one says about how many credits an hour earns and about the yearly limit. Say which source controls, and name anything the sources don’t answer.",
+ "conflicts": [
+  {
+   "title": "Do unused credits carry over?",
+   "status": "Not stated",
+   "text": "The FAQ says the policy does not answer this and that the library has asked the board.",
+   "claims": [
+    "carry"
+   ]
+  },
+  {
+   "title": "Will the yearly limit rise to 30?",
+   "status": "Proposed, no vote yet",
+   "text": "Proposal 26-4 would raise it from 20 to 30. Until the board votes, 20 is the limit.",
+   "claims": [
+    "prop",
+    "cap"
+   ]
+  },
+  {
+   "title": "One credit an hour or two?",
+   "status": "Follow the policy",
+   "text": "The older Volunteer Handbook says 1 credit an hour. Policy 3.1 says 2, and it controls.",
+   "claims": [
+    "earn",
+    "oldrate"
+   ]
+  }
+ ],
+ "review": {
+  "steps": [
+   "Check the whole output, not a few frames: every slide, all of the narration, and everything on screen.",
+   "Match every number, label, arrow and spoken claim to a section. In a video, check that the narration and the screen agree.",
+   "Record who checked it, when, and anything that wasn’t checked."
+  ],
+  "prompt": "Review this output against the attached sources. List every claim it makes or implies in words, numbers, pictures or narration, with its timestamp or slide and the exact passage. Mark each one supported, unsupported or implied. For a video, also list each place where the narration and the screen disagree. Say which parts you could not see or hear, and do not guess what they contain."
+ },
+ "sources": [
+  {
+   "id": "policy",
+   "short": "Policy 3.1",
+   "title": "Shared-Tool Credit Policy",
+   "file": "credit-policy-2027.txt",
+   "url": "sources/credit-policy-2027.txt",
+   "version": "3.1",
+   "date": "adopted Oct 6, 2026; effective Feb 1, 2027",
+   "status": "Adopted",
+   "tier": "1 Policy",
+   "checked": "Dec 26, 2026",
+   "publisher": "Maple Street Tool Library (invented)",
+   "access": "file",
+   "why": "The rules themselves. It controls when sources differ."
+  },
+  {
+   "id": "faq",
+   "short": "Member FAQ",
+   "title": "Member FAQ",
+   "file": "member-faq-2026-12.txt",
+   "url": "sources/member-faq-2026-12.txt",
+   "version": "1.0",
+   "date": "Dec 11, 2026",
+   "status": "Guidance",
+   "tier": "3 Guidance",
+   "checked": "Dec 26, 2026",
+   "publisher": "Maple Street Tool Library (invented)",
+   "access": "file",
+   "why": "It has the worked example and names the question nobody has answered."
+  },
+  {
+   "id": "proposal",
+   "short": "Proposal 26-4",
+   "title": "Board Proposal 26-4",
+   "file": "board-proposal-26-4.txt",
+   "url": "sources/board-proposal-26-4.txt",
+   "version": "As posted",
+   "date": "Dec 2, 2026",
+   "status": "Proposed",
+   "tier": "2 Proposal",
+   "checked": "Dec 26, 2026",
+   "publisher": "Maple Street Tool Library (invented)",
+   "access": "file",
+   "why": "It would raise the yearly limit. It isn’t a rule."
+  },
+  {
+   "id": "handbook",
+   "short": "Handbook 2.0",
+   "title": "Volunteer Handbook",
+   "file": "volunteer-handbook-2026.txt",
+   "url": "sources/volunteer-handbook-2026.txt",
+   "version": "2.0",
+   "date": "Mar 2026",
+   "status": "Older",
+   "tier": "4 Older guidance",
+   "checked": "Dec 26, 2026",
+   "publisher": "Maple Street Tool Library (invented)",
+   "access": "file",
+   "why": "Out of date, but it explains why some volunteers still say one credit an hour."
+  }
+ ],
+ "claims": [
+  {
+   "id": "three",
+   "claim": "A member may borrow up to three tools at a time.",
+   "source": "policy",
+   "section": "Section 1",
+   "quote": "A member may borrow up to three tools at a time."
+  },
+  {
+   "id": "week",
+   "claim": "Each loan lasts 7 days.",
+   "source": "policy",
+   "section": "Section 1",
+   "quote": "Each loan lasts 7 days."
+  },
+  {
+   "id": "class",
+   "claim": "A power tool needs the safety class first. A hand tool doesn’t.",
+   "source": "policy",
+   "section": "Section 2",
+   "quote": "A member must finish the safety class before borrowing a power tool. Hand tools need no class."
+  },
+  {
+   "id": "earn",
+   "claim": "Each volunteer hour earns 2 credits.",
+   "source": "policy",
+   "section": "Section 3",
+   "quote": "A member earns 2 credits for each volunteer hour"
+  },
+  {
+   "id": "cap",
+   "claim": "The yearly limit is up to 20 credits.",
+   "source": "policy",
+   "section": "Section 3",
+   "quote": "up to 20 credits in a calendar year"
+  },
+  {
+   "id": "spend",
+   "claim": "Every 5 credits extends one loan by 3 days, only if no other member has reserved the tool.",
+   "source": "policy",
+   "section": "Section 4",
+   "quote": "Every 5 credits extends one loan by 3 days. A loan may be extended only if no other member has reserved the tool."
+  },
+  {
+   "id": "count",
+   "claim": "The condition count helps decide which tools to replace. It isn’t a charge or a mark against any member.",
+   "source": "policy",
+   "section": "Section 5",
+   "quote": "The count is used to decide which tools to replace. It is not a charge or a mark against any member."
+  },
+  {
+   "id": "start",
+   "claim": "Policy 3.1 was adopted October 6, 2026 and takes effect February 1, 2027.",
+   "source": "policy",
+   "section": "Heading",
+   "quote": "Adopted October 6, 2026. Effective February 1, 2027."
+  },
+  {
+   "id": "review",
+   "claim": "The board will review the yearly limit by December 1, 2027.",
+   "source": "policy",
+   "section": "Section 6",
+   "quote": "The board will review the yearly credit limit by December 1, 2027."
+  },
+  {
+   "id": "ex",
+   "claim": "Four hours earns 8 credits: one 3-day extension, with 3 credits left.",
+   "source": "faq",
+   "section": "Question 1",
+   "quote": "a member who volunteers 4 hours earns 8 credits. That is enough for one 3-day extension, with 3 credits left."
+  },
+  {
+   "id": "carry",
+   "claim": "The policy doesn’t say whether unused credits carry over.",
+   "source": "faq",
+   "section": "Question 2",
+   "quote": "Do unused credits carry over to the next year? The policy does not say. We have asked the board."
+  },
+  {
+   "id": "prop",
+   "claim": "A proposal would raise the yearly limit from 20 to 30. The board hasn’t voted.",
+   "source": "proposal",
+   "section": "Text",
+   "quote": "The board has not voted. ... This proposal would raise the yearly limit from 20 credits to 30 credits."
+  },
+  {
+   "id": "comment",
+   "claim": "Members may comment on the proposal until January 15, 2027.",
+   "source": "proposal",
+   "section": "Text",
+   "quote": "Members may comment until January 15, 2027."
+  },
+  {
+   "id": "oldrate",
+   "claim": "The older handbook says 1 credit for each hour.",
+   "source": "handbook",
+   "section": "Text",
+   "quote": "Volunteers earn 1 credit for each hour."
+  }
+ ],
+ "footer": [
+  "Invented sample content for testing."
+ ],
+ "theme": {
+  "css": {
+   "main": "#2546c4",
+   "deep": "#152766",
+   "ink": "#141a33",
+   "soft": "#4d5575",
+   "link": "#2546c4",
+   "accent": "#ffc845",
+   "line": "#d5daea",
+   "tint": "#f1f4fc",
+   "body": "system-ui,sans-serif",
+   "display": "system-ui,sans-serif"
+  }
+ },
+ "versions": {
+  "light": {
+   "title": "Maple Street tool credits: the light version",
+   "subtitle": "Seven short steps in plain words. Every fact here is invented so the example can be tested.",
+   "objectives": [
+    {
+     "id": "borrow",
+     "text": "Say what you can borrow, and for how long."
+    },
+    {
+     "id": "credit",
+     "text": "Work out how many extra days your volunteer hours can earn."
+    },
+    {
+     "id": "status",
+     "text": "Tell an adopted rule from a proposal and from a question nobody has answered."
+    }
+   ],
+   "default_audience": "eli5",
+   "source_ids": [
+    "policy",
+    "faq",
+    "proposal"
+   ],
+   "setup": [
+    "Create a notebook at notebook.google.com.",
+    "Add the three recommended sources and wait until each one finishes loading.",
+    "Paste the source check into the chat. Fix any missing source before you go on.",
+    "Follow the steps. Each one says where to paste its prompt and which settings to choose.",
+    "Before you share an output, check all of it against the sources."
+   ],
+   "path_title": "Your seven steps",
+   "path_lead": "Most steps make one thing to look at or listen to. The wording is ELI5 unless you change it.",
+   "library": [],
+   "library_lead": "",
+   "agent": {
+    "prompt": "Set up a private notebook that teaches me how Maple Street Tool Library credits work, and follow the light version below. I’m a new member.",
+    "limits": [
+     "This instruction hasn’t been run from start to finish.",
+     "A source marked active has loaded. That doesn’t prove all of its text came through, so run the source check in the chat.",
+     "If the agent can use your browser, it may be able to start Studio for you. Otherwise paste each prompt yourself."
+    ]
+   },
+   "briefings": [
+    {
+     "title": "Read this first",
+     "sitting": "Today",
+     "points": [
+      {
+       "text": "You can borrow up to three tools for 7 days. Power tools need a safety class first.",
+       "claims": [
+        "three",
+        "week",
+        "class"
+       ]
+      },
+      {
+       "text": "One volunteer hour earns 2 credits, up to 20 in a calendar year. Every 5 credits adds 3 days to one loan, only if nobody else has reserved the tool.",
+       "claims": [
+        "earn",
+        "cap",
+        "spend"
+       ]
+      },
+      {
+       "text": "A higher limit of 30 is proposed, not adopted. Nobody has said yet whether unused credits carry over.",
+       "claims": [
+        "prop",
+        "carry"
+       ]
+      }
+     ]
+    }
+   ],
+   "core": [
+    {
+     "id": "L1",
+     "kind": "pretest",
+     "format": "Chat",
+     "title": "Guess first",
+     "sitting": "Today",
+     "objectives": [
+      "borrow",
+      "credit"
+     ],
+     "why": "Wrong guesses show you what to listen for.",
+     "core": "Ask me four short questions, one at a time: how many tools I can borrow, how long I keep them, what one volunteer hour earns, and when I can keep a tool longer. Wait for each answer. Then correct me with the section number.",
+     "claims": [
+      "three",
+      "week",
+      "earn",
+      "spend"
+     ],
+     "guards": [
+      "extend"
+     ],
+     "after": "Write down the answer that surprised you.",
+     "recall": false
+    },
+    {
+     "id": "L2",
+     "kind": "audio",
+     "format": "Audio Overview",
+     "title": "The whole idea in one listen",
+     "sitting": "Today",
+     "objectives": [
+      "borrow",
+      "credit",
+      "status"
+     ],
+     "why": "Hear how the pieces fit before you look at any one of them.",
+     "core": "Explain Maple Street’s tool credits in this order: borrow up to three tools for 7 days, take the class before a power tool, earn 2 credits for each volunteer hour, stop at 20 in a calendar year, and trade every 5 credits for 3 more days on one loan. End with two things that aren’t rules: the proposed 30-credit limit and the unanswered question about unused credits.",
+     "claims": [
+      "three",
+      "week",
+      "class",
+      "earn",
+      "cap",
+      "spend",
+      "prop",
+      "carry"
+     ],
+     "guards": [
+      "extend",
+      "proposed",
+      "carry"
+     ],
+     "after": "Say the trade in one sentence.",
+     "settings": "Brief format, in your language.",
+     "answer": "Every 5 credits adds 3 days to one loan, if nobody else has reserved the tool."
+    },
+    {
+     "id": "L3",
+     "kind": "comic",
+     "format": "Comic",
+     "title": "Sam needs the ladder longer",
+     "sitting": "Today",
+     "objectives": [
+      "borrow",
+      "credit"
+     ],
+     "why": "Follow one person through the choice.",
+     "core": "Tell a six-panel story about Sam, an invented member. Panel 1: Sam borrows a ladder for 7 days. Panel 2: the roof job runs late. Panel 3: Sam remembers volunteering 4 hours, which earned 8 credits. Panel 4: the desk checks whether anyone else has reserved the ladder. Panel 5: nobody has, so Sam trades 5 credits for 3 more days. Panel 6: Sam has 3 credits left.",
+     "claims": [
+      "week",
+      "ex",
+      "spend"
+     ],
+     "guards": [
+      "extend"
+     ],
+     "after": "Say what the desk would tell Sam if someone else had reserved the ladder.",
+     "settings": "Shortest length, with a clear and friendly style. Portrait if you’ll read it on a phone.",
+     "answer": "The loan can’t be extended."
+    },
+    {
+     "id": "L4",
+     "kind": "infographic",
+     "format": "Infographic",
+     "title": "From hours to extra days",
+     "sitting": "Today",
+     "objectives": [
+      "credit"
+     ],
+     "why": "See the arithmetic on one page.",
+     "core": "Draw the FAQ’s example as a left-to-right path: 4 volunteer hours, 8 credits, trade 5, get 3 more days on one loan, 3 credits left. Put a gate just before the extra days that asks “Has anyone else reserved this tool?” Put “20 credits at most in a calendar year” in a small note.",
+     "claims": [
+      "earn",
+      "ex",
+      "spend",
+      "cap"
+     ],
+     "guards": [
+      "extend"
+     ],
+     "after": "Work it out for 5 hours.",
+     "settings": "Landscape, Concise.",
+     "look": "Hours as clocks, credits as coins and days as calendar squares.",
+     "answer": "5 hours earns 10 credits. That covers two 3-day extensions, if nobody else has reserved the tool."
+    },
+    {
+     "id": "L5",
+     "kind": "site",
+     "format": "Site",
+     "title": "Try your own hours",
+     "sitting": "Today",
+     "objectives": [
+      "credit"
+     ],
+     "why": "Change a number and see what happens.",
+     "core": "Make a site where I move a slider for volunteer hours in one calendar year, from 0 to 15, and choose whether someone else has reserved the tool. Show credits earned at 2 for each hour, stopped at 20, then how many times 5 credits fit and the extra days at 3 each. If the tool is reserved, show “This loan can’t be extended.” Start with 4 hours and no reservation, and show the arithmetic.",
+     "claims": [
+      "earn",
+      "cap",
+      "spend",
+      "ex"
+     ],
+     "guards": [
+      "extend",
+      "carry"
+     ],
+     "after": "Find the hours where more volunteering stops adding credits. Then check the site’s answer by hand.",
+     "settings": "Try 0, 4, 10 and 12 hours. You should see 0, 8, 20 and 20 credits.",
+     "answer": "10 hours, because 10 × 2 = 20.",
+     "recall": false
+    },
+    {
+     "id": "L6",
+     "kind": "deck",
+     "format": "Slide Deck",
+     "title": "Rule, proposal or unknown?",
+     "sitting": "Today",
+     "objectives": [
+      "status",
+      "borrow"
+     ],
+     "why": "Sort what’s settled from what isn’t.",
+     "core": "Make five slides. 1: what tool credits are, in one sentence. 2: adopted rules for borrowing, with three tools, 7 days and the safety class for power tools. 3: adopted rules for credits, with 2 an hour and 20 a year. 4: proposed, a 30-credit limit with comments open until January 15, 2027. 5: not stated, whether unused credits carry over. Use a different color and a written label for adopted, proposed and not stated.",
+     "claims": [
+      "three",
+      "week",
+      "class",
+      "earn",
+      "cap",
+      "prop",
+      "comment",
+      "carry"
+     ],
+     "guards": [
+      "proposed",
+      "carry"
+     ],
+     "after": "Name one of each: a rule, a proposal and an unknown.",
+     "settings": "Shortest length. Check the outline first if you’re offered it.",
+     "answer": "For example: 2 credits an hour is a rule, the 30-credit limit is proposed, and carrying credits over is unanswered."
+    },
+    {
+     "id": "L7",
+     "kind": "quiz",
+     "format": "Quiz",
+     "title": "Quick recall",
+     "sitting": "In two or three days",
+     "objectives": [
+      "borrow",
+      "credit",
+      "status"
+     ],
+     "why": "Recall it after a break.",
+     "core": "Write six mixed questions: two on borrowing, two that ask me to turn volunteer hours into extra days, one on the proposed limit, and one whose answer is “the sources don’t say.”",
+     "claims": [
+      "three",
+      "week",
+      "class",
+      "earn",
+      "cap",
+      "spend",
+      "prop",
+      "carry"
+     ],
+     "guards": [
+      "extend",
+      "proposed",
+      "carry"
+     ],
+     "after": "Reread the section for anything you missed.",
+     "delay_days": 2,
+     "recall": false
+    }
+   ]
+  },
+  "full": {
+   "title": "Maple Street tool credits: the full lesson",
+   "subtitle": "A lesson in five parts, with a briefing for each. Every fact here is invented so the example can be tested.",
+   "objectives": [
+    {
+     "id": "borrow",
+     "text": "Say what you can borrow, and for how long."
+    },
+    {
+     "id": "credit",
+     "text": "Work out how many extra days your volunteer hours can earn."
+    },
+    {
+     "id": "desk",
+     "text": "Decide what to tell a member at the desk, and say which section supports it."
+    },
+    {
+     "id": "status",
+     "text": "Tell an adopted rule from a proposal and from a question nobody has answered."
+    }
+   ],
+   "default_audience": "newbie",
+   "learner": {
+    "who": "A new member who will also help at the desk",
+    "minutes_available": 180
+   },
+   "setup": [
+    "Create a notebook at notebook.google.com.",
+    "Add the four recommended sources and wait until each one finishes loading.",
+    "Paste the source check into the chat. Fix any missing source before you go on.",
+    "Follow the steps. Each one says where to paste its prompt and which settings to choose.",
+    "Before you share an output, check all of it against the sources."
+   ],
+   "path_title": "The lesson",
+   "path_lead": "Take one part at a time. Read its briefing, then do its steps in order.",
+   "library_lead": "One optional prompt.",
+   "agent": {
+    "prompt": "Set up a private notebook that teaches me how Maple Street Tool Library credits work, and follow the full lesson below, one part at a time. I’m a new member.",
+    "limits": [
+     "This instruction hasn’t been run from start to finish.",
+     "A source marked active has loaded. That doesn’t prove all of its text came through, so run the source check in the chat.",
+     "If the agent can use your browser, it may be able to start Studio for you. Otherwise paste each prompt yourself."
+    ]
+   },
+   "briefings": [
+    {
+     "title": "Briefing: what the policy covers",
+     "sitting": "Part 1. See the whole system",
+     "points": [
+      {
+       "text": "Policy 3.1 was adopted October 6, 2026 and takes effect February 1, 2027.",
+       "claims": [
+        "start"
+       ]
+      },
+      {
+       "text": "A member may borrow up to three tools for 7 days. A power tool needs the safety class first. A hand tool doesn’t.",
+       "claims": [
+        "three",
+        "week",
+        "class"
+       ]
+      },
+      {
+       "text": "Volunteer hours earn credits, and credits can extend a loan.",
+       "claims": [
+        "earn",
+        "spend"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Briefing: how credits work",
+     "sitting": "Part 2. Work the credits",
+     "points": [
+      {
+       "text": "Each volunteer hour earns 2 credits, up to 20 in a calendar year.",
+       "claims": [
+        "earn",
+        "cap"
+       ]
+      },
+      {
+       "text": "Every 5 credits extends one loan by 3 days, only if no other member has reserved the tool.",
+       "claims": [
+        "spend"
+       ]
+      },
+      {
+       "text": "The FAQ’s example: 4 hours earns 8 credits. That buys one 3-day extension and leaves 3 credits.",
+       "claims": [
+        "ex"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Briefing: what people get wrong",
+     "sitting": "Part 3. Handle the hard cases",
+     "points": [
+      {
+       "text": "Enough credits don’t guarantee an extension. A reservation by another member rules it out.",
+       "claims": [
+        "spend"
+       ]
+      },
+      {
+       "text": "The condition count is about replacing tools. It isn’t a charge or a mark against anyone.",
+       "claims": [
+        "count"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Briefing: what isn’t settled",
+     "sitting": "Part 4. Sort settled from unsettled",
+     "points": [
+      {
+       "text": "Proposed: raise the yearly limit from 20 to 30. The board hasn’t voted. Comments close January 15, 2027.",
+       "claims": [
+        "prop",
+        "comment"
+       ]
+      },
+      {
+       "text": "Not stated: whether unused credits carry over.",
+       "claims": [
+        "carry"
+       ]
+      },
+      {
+       "text": "Older: the handbook’s 1 credit an hour. The policy’s 2 credits control.",
+       "claims": [
+        "oldrate",
+        "earn"
+       ]
+      },
+      {
+       "text": "Coming: the board will review the yearly limit by December 1, 2027.",
+       "claims": [
+        "review"
+       ]
+      }
+     ]
+    }
+   ],
+   "core": [
+    {
+     "id": "F1",
+     "kind": "pretest",
+     "format": "Chat",
+     "title": "Guess before you study",
+     "sitting": "Part 1. See the whole system",
+     "objectives": [
+      "borrow",
+      "credit",
+      "desk",
+      "status"
+     ],
+     "why": "Find out what you already expect.",
+     "core": "Ask me six questions, one at a time: the loan length, which tools need the safety class, what an hour earns, what 8 credits can buy, what the condition count is for, and whether the yearly limit is 20 or 30. Wait for each answer. Then correct me with the section and its status.",
+     "claims": [
+      "week",
+      "class",
+      "earn",
+      "ex",
+      "count",
+      "cap",
+      "prop"
+     ],
+     "guards": [
+      "extend",
+      "count",
+      "proposed"
+     ],
+     "after": "Mark the two answers you were least sure of.",
+     "recall": false
+    },
+    {
+     "id": "F2",
+     "kind": "deck",
+     "format": "Slide Deck",
+     "title": "The lesson deck",
+     "sitting": "Part 1. See the whole system",
+     "objectives": [
+      "borrow",
+      "credit",
+      "status"
+     ],
+     "why": "The main walk-through, in the order the policy uses.",
+     "core": "Make a teaching deck of 12 slides. 1: what the policy is for. 2: timeline of October 6, 2026 adopted, January 15, 2027 comments close, February 1, 2027 effective, December 1, 2027 review due. 3: borrowing limits. 4: power tools and hand tools side by side. 5: how hours become credits. 6: the yearly limit. 7: how credits become days. 8: the FAQ’s 4-hour example. 9: when a reservation blocks an extension. 10: what the condition count is and isn’t. 11: adopted, proposed and not stated, in three columns. 12: five recall questions with no answers shown. Add speaker notes that quote the section for every rule.",
+     "claims": [
+      "start",
+      "comment",
+      "review",
+      "three",
+      "week",
+      "class",
+      "earn",
+      "cap",
+      "spend",
+      "ex",
+      "count",
+      "prop",
+      "carry"
+     ],
+     "guards": [
+      "extend",
+      "count",
+      "proposed",
+      "carry"
+     ],
+     "after": "Redraw slide 7 from memory.",
+     "settings": "The most detailed format and longest length offered. Turn on “Review outline notes” if you see it, and check all 12 titles.",
+     "look": "The same icon for credits on every slide.",
+     "answer": "Every 5 credits becomes 3 more days on one loan, if no other member has reserved the tool."
+    },
+    {
+     "id": "F3",
+     "kind": "infographic",
+     "format": "Infographic",
+     "title": "The policy on one page",
+     "sitting": "Part 1. See the whole system",
+     "objectives": [
+      "borrow",
+      "credit"
+     ],
+     "why": "A map to come back to during the lesson.",
+     "core": "Draw a map with the member in the center and three branches. Borrow: up to three tools, 7 days, safety class before a power tool. Earn: 2 credits an hour, up to 20 in a calendar year. Use: every 5 credits for 3 more days on one loan. Put the section number on each branch.",
+     "claims": [
+      "three",
+      "week",
+      "class",
+      "earn",
+      "cap",
+      "spend"
+     ],
+     "guards": [
+      "extend"
+     ],
+     "after": "Cover the page and name the three branches.",
+     "settings": "Landscape, Standard detail.",
+     "answer": "Borrow, earn and use."
+    },
+    {
+     "id": "F4",
+     "kind": "audio",
+     "format": "Audio Overview",
+     "title": "Why the credit rule works the way it does",
+     "sitting": "Part 2. Work the credits",
+     "objectives": [
+      "credit"
+     ],
+     "why": "Hear the rule talked through before you calculate.",
+     "core": "Have two hosts work through the credit rule. Start with an hour of volunteering and follow it to credits, then to extra days. Work the FAQ’s example of 4 hours in full. Then try 10 hours and 12 hours and explain why both stop at 20 credits. One host should keep asking “and what if someone else has reserved it?” Say that the policy doesn’t give the board’s reasons for the numbers.",
+     "claims": [
+      "earn",
+      "cap",
+      "spend",
+      "ex"
+     ],
+     "guards": [
+      "extend",
+      "carry"
+     ],
+     "after": "Pause and work out 7 hours before the hosts go on.",
+     "settings": "Deep Dive format.",
+     "answer": "7 hours earns 14 credits. That covers two 3-day extensions, with 4 credits left, if nobody else has reserved the tool."
+    },
+    {
+     "id": "F5",
+     "kind": "infographic",
+     "format": "Infographic",
+     "title": "Four members, four results",
+     "sitting": "Part 2. Work the credits",
+     "objectives": [
+      "credit"
+     ],
+     "why": "Compare cases side by side.",
+     "core": "Make a four-column comparison of invented members. Ana: 2 hours, 4 credits, no extension. Ben: 4 hours, 8 credits, one 3-day extension, 3 left. Caro: 10 hours, 20 credits, up to four extensions. Dev: 12 hours, still 20 credits because of the yearly limit. Show hours, credits, the number of extensions and what’s left in the same row order for each.",
+     "claims": [
+      "earn",
+      "cap",
+      "spend",
+      "ex"
+     ],
+     "guards": [
+      "extend"
+     ],
+     "after": "Add a fifth member with 6 hours.",
+     "settings": "Landscape, Detailed.",
+     "look": "Four matching cards, with coins for credits.",
+     "answer": "12 credits: two 3-day extensions, with 2 credits left, if nobody else has reserved the tools."
+    },
+    {
+     "id": "F6",
+     "kind": "site",
+     "format": "Site",
+     "title": "The credit workbench",
+     "sitting": "Part 2. Work the credits",
+     "objectives": [
+      "credit",
+      "desk"
+     ],
+     "why": "Test the rule at its edges.",
+     "core": "Make a site with two tabs. Tab 1 is a calculator: volunteer hours this calendar year from 0 to 15, and whether another member has reserved the tool. Show each line of arithmetic: hours × 2, stopped at 20, divided by 5 and rounded down, × 3 days, and credits left. If the tool is reserved, show no extra days and say why. Tab 2 has three practice cases with a “Check” button that shows the arithmetic and section. Don’t add an option for carrying credits over or for a 30-credit limit.",
+     "claims": [
+      "earn",
+      "cap",
+      "spend",
+      "ex"
+     ],
+     "guards": [
+      "extend",
+      "proposed",
+      "carry"
+     ],
+     "after": "Find the smallest number of hours that earns one extension, then check it by hand.",
+     "settings": "Test 0, 3, 4, 10 and 12 hours. You should see 0, 6, 8, 20 and 20 credits. Then turn the reservation on.",
+     "answer": "3 hours, because 2 hours earns only 4 credits.",
+     "recall": false
+    },
+    {
+     "id": "F7",
+     "kind": "infographic",
+     "format": "Infographic",
+     "title": "Can this loan be extended?",
+     "sitting": "Part 3. Handle the hard cases",
+     "objectives": [
+      "desk"
+     ],
+     "why": "The decision you’ll make at the desk.",
+     "core": "Draw a decision tree for a member who asks to keep a tool longer. First question: has another member reserved it? Yes ends at “No extension.” No leads to the second question: does the member have at least 5 credits? No ends at “Not enough credits.” Yes ends at “Extend one loan by 3 days and take off 5 credits.” Put Section 4 on the tree.",
+     "claims": [
+      "spend"
+     ],
+     "guards": [
+      "extend"
+     ],
+     "after": "Draw the first question from memory.",
+     "settings": "Portrait, Concise.",
+     "answer": "Has another member reserved the tool?"
+    },
+    {
+     "id": "F8",
+     "kind": "comic",
+     "format": "Comic",
+     "title": "The bent rake",
+     "sitting": "Part 3. Handle the hard cases",
+     "objectives": [
+      "desk"
+     ],
+     "why": "See the most misread rule in a scene.",
+     "core": "Tell an eight-panel story with two invented people. Lee returns a rake with a bent tine and worries about losing credits. The desk volunteer records the damage in the condition count. Lee asks if it’s a mark against them. The volunteer opens the policy to Section 5 and shows that the count helps decide which tools to replace. The last panel shows the rake on a “to replace?” shelf. Don’t show a fine, a warning or a lost credit.",
+     "claims": [
+      "count"
+     ],
+     "guards": [
+      "count"
+     ],
+     "after": "Explain the count to Lee in one sentence.",
+     "settings": "A medium length, in a clear and friendly style.",
+     "answer": "It helps the library decide which tools to replace, and it isn’t a charge or a mark against you."
+    },
+    {
+     "id": "F9",
+     "kind": "chat",
+     "format": "Chat",
+     "title": "Work the desk",
+     "sitting": "Part 3. Handle the hard cases",
+     "objectives": [
+      "borrow",
+      "desk"
+     ],
+     "why": "Use the rules on cases you haven’t seen.",
+     "core": "Play four invented members who come to the desk, one at a time. One wants a power drill and hasn’t taken the class. One has 8 credits and a tool that someone else has reserved. One already has three tools and wants a fourth. One asks if a damaged tool costs credits. Let me answer each one, then tell me what I got right and the section that supports it.",
+     "claims": [
+      "class",
+      "ex",
+      "spend",
+      "three",
+      "count"
+     ],
+     "guards": [
+      "extend",
+      "count"
+     ],
+     "after": "Redo the case you found hardest without looking.",
+     "answer": "Check your answer against the section it names."
+    },
+    {
+     "id": "F10",
+     "kind": "infographic",
+     "format": "Infographic",
+     "title": "Adopted, proposed, older, not stated",
+     "sitting": "Part 4. Sort settled from unsettled",
+     "objectives": [
+      "status"
+     ],
+     "why": "Keep four kinds of statement apart.",
+     "core": "Make a four-column chart. Adopted: 2 credits an hour and 20 a year, from Policy 3.1. Proposed: a 30-credit limit, from Proposal 26-4, with no vote yet and comments open until January 15, 2027. Older: 1 credit an hour, from the March 2026 handbook. Not stated: whether unused credits carry over. Put the source and date under each column.",
+     "claims": [
+      "earn",
+      "cap",
+      "prop",
+      "comment",
+      "oldrate",
+      "carry"
+     ],
+     "guards": [
+      "proposed",
+      "carry"
+     ],
+     "after": "A volunteer says “it’s one credit an hour.” Say what they read and what controls.",
+     "settings": "Landscape, Standard detail.",
+     "look": "A written label on every column, so color isn’t the only signal.",
+     "answer": "They read the older handbook. Policy 3.1 says 2 credits, and it controls."
+    },
+    {
+     "id": "F11",
+     "kind": "chat",
+     "format": "Chat",
+     "title": "Teach it back",
+     "sitting": "Part 5. Two or three days later",
+     "objectives": [
+      "borrow",
+      "credit",
+      "status"
+     ],
+     "why": "Explaining it shows you what’s still missing.",
+     "core": "Ask me to explain the tool credit policy to a new member in under two minutes. Listen for the loan length, the class, what an hour earns, the yearly limit, the reservation condition and what’s still open. Then list what I left out and what I got wrong, with sections.",
+     "claims": [
+      "week",
+      "class",
+      "earn",
+      "cap",
+      "spend",
+      "carry",
+      "prop"
+     ],
+     "guards": [
+      "extend",
+      "proposed",
+      "carry"
+     ],
+     "after": "Explain it once more with the gaps filled.",
+     "delay_days": 2,
+     "recall": false
+    },
+    {
+     "id": "F12",
+     "kind": "quiz",
+     "format": "Quiz",
+     "title": "Mixed review",
+     "sitting": "Part 5. Two or three days later",
+     "objectives": [
+      "borrow",
+      "credit",
+      "desk",
+      "status"
+     ],
+     "why": "Recall across every part.",
+     "core": "Write twelve mixed questions: three on borrowing, four that ask me to calculate credits or days, three desk decisions, one on the proposed limit and one whose answer is “the sources don’t say.” Use the older handbook’s 1 credit an hour as one wrong answer.",
+     "claims": [
+      "three",
+      "week",
+      "class",
+      "earn",
+      "cap",
+      "spend",
+      "count",
+      "prop",
+      "oldrate",
+      "carry"
+     ],
+     "guards": [
+      "extend",
+      "count",
+      "proposed",
+      "carry"
+     ],
+     "after": "Go back to the part that covers each miss.",
+     "settings": "The hardest level and the most questions offered.",
+     "delay_days": 2,
+     "recall": false
+    }
+   ],
+   "library": [
+    {
+     "need": "Teach others",
+     "items": [
+      {
+       "id": "X1",
+       "kind": "deck",
+       "format": "Slide Deck",
+       "title": "Ten-minute desk training",
+       "use_when": "You’re training new desk volunteers.",
+       "core": "Make six slides for desk volunteers: what to check before a loan, the class rule, how to work out credits, when to refuse an extension, how to record damage, and what to say about the proposed limit. Mark any tip that isn’t in the policy as a suggestion.",
+       "claims": [
+        "three",
+        "class",
+        "earn",
+        "spend",
+        "count",
+        "prop"
+       ],
+       "guards": [
+        "extend",
+        "count",
+        "proposed"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,17 +1,29 @@
 # NotebookLM Learner Pack
 
-A Claude skill that turns a topic and its sources into a short learning path for [NotebookLM](https://notebooklm.google.com), now called Gemini Notebook. The agent finds the sources, sets up the notebook and runs the prompts where its tools allow. You also get one HTML page with the sources, the steps, every prompt and the passages behind them.
+A Claude skill that turns a topic and its sources into a learner pack for [NotebookLM](https://notebooklm.google.com), now called Gemini Notebook. Choose a **light** version in plain ELI5 words, a **full** lesson, or both. The agent finds the sources, sets up the notebook and runs the prompts where its tools allow. You also get one HTML page with the sources, the steps, every prompt and the passages behind them.
 
-**Version 2.** The first version made 29 prompts every time. That was too many to start with. Version 2 starts with 3 to 7 steps by default and keeps the rest optional. Ask for fewer, more or a single format if that suits you better. See the [changelog](CHANGELOG.md).
+**Version 2.** The first version made 29 prompts every time. That was too many to start with. Version 2 starts with 3 to 7 steps by default. Version 2.3 adds a fuller lesson for people who want one. See the [changelog](CHANGELOG.md).
 
 > **Companion article:** [How I Turned NotebookLM Into a Lifelong Learning Engine](https://techysurgeon.substack.com/p/how-i-turned-notebooklm-into-a-lifelong) *(Techy Surgeon). It describes version 1.*
+
+## Light or full
+
+| | Light | Full |
+|---|---|---|
+| Feels like | A quick, plain explanation | A lesson in parts, with a briefing for each |
+| Opens in | ELI5 | The learner's own level |
+| Core | 5 to 7 steps | 8 to 16 steps |
+| Sources | The few that control the answer | Those, plus proposals and older material people still quote |
+
+Both have specific, copy-ready prompts for an **Audio Overview, Site, Comic, Infographic and Slide Deck**, with the Studio settings to choose and a fallback if your account doesn't have a format.
 
 ## What you get
 
 - **Objectives** for a named learner
-- **A short core** with a pretest, an overview, a worked example, a quiz and a later review
+- **A core path** with a briefing, a pretest, the five formats, practice and a later review
 - **Recommended sources** with publisher, version, date, status and why each is there
-- **An agent instruction** that carries the sources, limits, prompts and review steps in one copy
+- **Where the pack stands**: what a script checked, who has reviewed it, and what's still open
+- **Two ways to set up**: on your own, or plus MCP, with an agent instruction that carries the sources, limits, prompts and review steps in one copy
 - **Learner time** kept apart from setup time, and left out when nothing supports it
 - **An optional library**, grouped by what you're trying to do
 - **A source list** with versions and dates, and an exact quote for each claim
@@ -19,7 +31,7 @@ A Claude skill that turns a topic and its sources into a short learning path for
 - **A review step** for anything the notebook generates
 - **A reading list** of the facts and prompts that are new or changed since your last review
 
-The core comes first, with no optional prompts. Ask for more depth when you want it, or for a comprehensive pack at the start.
+The core comes first, with optional prompts kept apart.
 
 ## Install
 
@@ -40,14 +52,15 @@ Make a learner pack on this rule for a surgeon who is new to it. They have 45 mi
 ```
 
 ```
-Build a comprehensive learner pack on these three papers for our journal club.
+Build the full lesson on these three papers for our journal club, and a light version to send ahead.
 ```
 
-The agent tells you which steps it can run with the tools in your session. For the rest, load the sources and copy the prompts yourself. Google's notebook connector can add sources, but its published tools don't generate audio, video or slides, and [Google says](https://developers.google.com/notebook/docs/mcp) it doesn't support Workspace accounts yet. An agent run from start to finish hasn't been tested. See `references/agent-workflow.md`. Generated pictures, slides, audio and video can be wrong even when the prompt is right. Check the whole output against the sources before you share it, including the full narration, everything on screen, and whether the two agree.
+The agent tells you which steps it can run with the tools in your session. For the rest, load the sources and copy the prompts yourself. Google's notebook connector can create a notebook and add sources, but it has no tool that makes an Audio Overview, Site, Comic, Infographic or Slide Deck, and [Google says](https://developers.google.com/notebook/docs/mcp) it doesn't support Workspace accounts yet. An agent run from start to finish hasn't been tested. See `references/studio-guide.md` and `references/agent-workflow.md`. Generated pictures, slides, audio and video can be wrong even when the prompt is right. Check the whole output against the sources before you share it, including the full narration, everything on screen, and whether the two agree.
 
 ## Examples
 
-- `examples/sample-pack/` is a small version 2 pack with invented rules. The tests use it.
+- `examples/light-and-full/` has a light pack and a full lesson built from the same invented rules. Open either page to see the format.
+- `examples/sample-pack/` is a small single-version pack with invented rules. The tests use both.
 - `examples/cjrx-techy-surgeon-learner-pack.html` is a version 1 pack on the proposed CJR-X rule, kept for reference. It hasn't been checked against later rules.
 
 ## Test
