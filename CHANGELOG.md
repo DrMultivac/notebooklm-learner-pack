@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.3.0 (unreleased)
+## 2.3.0 (2026-12-26)
 
 ### Changed
 - Audio Overview, Site, Comic, Infographic and Slide Deck are now part of every light or full core. In 2.1.0, comics and sites were optional
