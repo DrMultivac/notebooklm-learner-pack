@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.2.0 (unreleased)
+
+### Changed
+- The agent finds and opens sources, loads the notebook and runs the core prompts by default, where its tools allow. Manual prompts stay as a fallback or for changes
+- Learner time and setup time are separate. Minutes are now optional, and the checker flags any without a stated basis
+- The agent that made an output shouldn't be its only reviewer
+
+### Added
+- Recommended sources on the page, with publisher, version, date, status, access and why each is there
+- One agent instruction per pack, built from the same sources, limits and prompts the page shows
+- `references/agent-workflow.md`: which tool to try, what to ask first, and known limits. It says plainly that Google's notebook connector lists no tool for Studio outputs
+- A sources table in the reading list, before the facts
+
 ## 2.1.0 (2026-12-26)
 
 ### Changed

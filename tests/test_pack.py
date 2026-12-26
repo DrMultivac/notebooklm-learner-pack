@@ -486,6 +486,108 @@ class MakePack(unittest.TestCase):
         self.assertIn("may leave out", make_pack.reading_list(pack, {f"fact:{c['id']}"}, 1))
 
 
+class Agent(unittest.TestCase):
+    """The agent instruction, recommended sources and honest times."""
+    @staticmethod
+    def brief(change=lambda p: None, lens="newbie"):
+        pack = json.loads((SAMPLE / "pack.json").read_text(encoding="utf-8"))
+        change(pack)
+        code = (ROOT / "scripts/compose.js").read_text(encoding="utf-8") + "const [P,l]=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log(JSON.stringify([agentBrief(P,l),P.core.map(p=>compose(P,p,l))]))"
+        done = subprocess.run(["node", "-e", code], input=json.dumps([pack, lens]), capture_output=True, text=True, check=True)
+        return pack, *json.loads(done.stdout)
+
+    def test_instruction_carries_sources_limits_prompts_and_review(self):
+        for lens in ("newbie", "staff"):
+            pack, text, prompts = self.brief(lens=lens)
+            for s in pack["sources"]:
+                for part in (s["title"], s["publisher"], "version " + s["version"], s["date"], s["status"], s["file"]):
+                    self.assertIn(part, text)
+            for part in prompts + [pack["guards"]["late"], pack["source_check"], pack["conflicts"][0]["text"], pack["review"]["prompt"]]:
+                self.assertIn(part, text)
+
+    def test_instruction_gives_link_unless_learner_supplies_file(self):
+        def change(p):
+            p["sources"][0].update(access="open", url="https://example.org/policy")
+            p["sources"][1].update(access="sign-in", url="https://example.org/guide")
+        text = self.brief(change)[1]
+        self.assertIn("https://example.org/policy", text)
+        self.assertNotIn("I’ll give you this file", text)
+        self.assertIn("https://example.org/guide (needs a sign-in, so ask me)", text)
+
+    def test_instruction_keeps_recall_review_and_generation_honest(self):
+        text = self.brief()[1]
+        for part in ("for me: start it in chat", "leave the answers for me", "may not generate outputs", "Don’t approve your own outputs", "private notebook", "Ask me before you sign in"):
+            self.assertIn(part, text)
+
+    def test_agent_needs_prompt_and_limits(self):
+        for bad in ({}, "run it", {"prompt": " ", "limits": ["x"]}, {"prompt": "Run it", "limits": []}, {"prompt": "Run it", "limits": "none"}):
+            errors, out = run(lambda p: p.update(agent=bad))
+            self.assertGreater(errors, 0, bad)
+            self.assertIn("agent needs", out)
+
+    def test_agent_text_is_checked_against_known_errors(self):
+        rule = {"id": "no-cap", "why": "", "passage": "", "forbid": ["loan cap"], "bad": [], "good": []}
+        for place in ("prompt", "limits", "why"):
+            def change(p):
+                p["regression_rules"] = [rule]
+                if place == "why":
+                    p["sources"][0]["why"] = "Sets the loan cap."
+                else:
+                    p["agent"][place] = "Explain the loan cap." if place == "prompt" else ["The loan cap is untested."]
+            errors, out = run(change)
+            self.assertGreater(errors, 0, place)
+            self.assertIn("breaks no-cap", out)
+
+    def test_recommended_source_needs_publisher_and_access(self):
+        for key, value in (("publisher", ""), ("access", ""), ("access", "somewhere")):
+            errors, out = run(lambda p: p["sources"][0].update({key: value}))
+            self.assertGreater(errors, 0)
+            self.assertIn(f"needs {'a publisher' if key == 'publisher' else 'access'}", out)
+
+    def test_unsupported_times_are_flagged(self):
+        self.assertIn("no learner time given", run()[1])
+        timed = lambda p: [s.update(minutes=4) for s in p["core"]]
+        self.assertIn("nothing to support them", run(timed)[1])
+
+        def supported(p):
+            timed(p)
+            p["time_basis"] = {"learner": "One timed run by a volunteer"}
+        errors, out = run(supported)
+        self.assertEqual(errors, 0)
+        self.assertNotIn("nothing to support them", out)
+        self.assertIn("about 12 learner minutes", out)
+        self.assertIn("total is incomplete", run(lambda p: p["core"][0].update(minutes=4))[1])
+
+    def test_setup_time_is_separate_and_needs_a_basis(self):
+        errors, out = run(lambda p: p.update(setup_minutes=30, time_basis={"learner": "Timed"}))
+        self.assertGreater(errors, 0)
+        self.assertIn("setup_minutes needs time_basis.setup", out)
+        errors, out = run(lambda p: p.update(setup_minutes=30, time_basis={"setup": "Timed run"}))
+        self.assertEqual(errors, 0)
+        self.assertIn("no learner time given", out)
+
+    def test_older_pack_without_new_fields_passes(self):
+        def older(p):
+            p.pop("agent")
+            for s in p["sources"]:
+                for k in ("why", "publisher", "access"):
+                    s.pop(k)
+            for s in p["core"]:
+                s["minutes"] = 5
+        self.assertEqual(run(older)[0], 0)
+
+    def test_sample_page_is_current(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "page.html"
+            subprocess.run([sys.executable, ROOT / "scripts/build_pack.py", SAMPLE / "pack.json", out], check=True, capture_output=True)
+            self.assertEqual(out.read_text(encoding="utf-8"), (SAMPLE / "learner-pack.html").read_text(encoding="utf-8"))
+
+    def test_skill_does_not_claim_connector_generation(self):
+        guide = (ROOT / "references/agent-workflow.md").read_text(encoding="utf-8")
+        self.assertIn("None of those tools makes Studio outputs", guide)
+        self.assertIn("haven't been tested here", guide)
+
+
 class Files(unittest.TestCase):
     def test_page_builds_without_review_log(self):
         with tempfile.TemporaryDirectory() as d:

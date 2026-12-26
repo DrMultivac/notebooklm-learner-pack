@@ -2,7 +2,7 @@
   "schema": 2,
   "title": "Learn the telescope loan policy",
   "brand": "Learner Pack sample",
-  "subtitle": "Three short steps, about 15 minutes. Every fact here is invented so the example can be tested.",
+  "subtitle": "Three short steps. Every fact here is invented so the example can be tested.",
   "learner": {
     "who": "New library volunteer",
     "minutes_available": 20
@@ -19,11 +19,11 @@
   ],
   "setup": [
     "Create a notebook.",
-    "Add both files from the sources folder.",
+    "Add both recommended sources.",
     "Run the source check, then follow the steps."
   ],
   "path_title": "Your three steps",
-  "path_lead": "Times are estimates, and don’t include generation.",
+  "path_lead": "An agent can run these with the instruction above. To do one yourself, open its prompt.",
   "library_lead": "One optional prompt.",
   "default_audience": "newbie",
   "audiences": {
@@ -45,6 +45,14 @@
     "infographic": "Format: one 16:9 infographic with no more than 40 words.",
     "quiz": "Format: a quiz with a one-sentence explanation and a citation for each answer."
   },
+  "agent": {
+    "prompt": "Set up a notebook that teaches me Riverton Library’s telescope loan policy, then make the outputs below. I’m a new volunteer.",
+    "limits": [
+      "This instruction hasn’t been run from start to finish. The agent may need you for some steps.",
+      "Some notebook connectors add sources but don’t make infographics or quizzes. The agent may need computer use, or you can use the prompts on each step.",
+      "Everything it makes is unreviewed until someone checks the whole output against the sources."
+    ]
+  },
   "source_check": "List each source with its version and date. Quote what each says about the loan period, and say which one controls.",
   "core": [
     {
@@ -52,8 +60,7 @@
       "kind": "pretest",
       "format": "Chat",
       "title": "Guess first",
-      "minutes": 3,
-      "sitting": "Today · about 8 minutes",
+      "sitting": "Today",
       "objectives": [
         "rules"
       ],
@@ -72,8 +79,7 @@
       "kind": "infographic",
       "format": "Infographic",
       "title": "One loan, start to finish",
-      "minutes": 5,
-      "sitting": "Today · about 8 minutes",
+      "sitting": "Today",
       "objectives": [
         "rules",
         "late"
@@ -96,8 +102,7 @@
       "kind": "quiz",
       "format": "Quiz",
       "title": "Quick recall",
-      "minutes": 7,
-      "sitting": "In two or three days · about 7 minutes",
+      "sitting": "In two or three days",
       "objectives": [
         "rules",
         "late"
@@ -126,7 +131,6 @@
           "kind": "infographic",
           "format": "Infographic",
           "title": "Old guide and new policy",
-          "minutes": 5,
           "use_when": "Staff still quote the older guide.",
           "core": "Compare the 10 days in the staff guide with the 14 days in the adopted policy. Say which controls.",
           "claims": [
@@ -168,7 +172,10 @@
       "date": "Nov 2, 2026; effective Jan 1, 2027",
       "status": "Current",
       "tier": "1 Policy",
-      "checked": "Dec 26, 2026"
+      "checked": "Dec 26, 2026",
+      "publisher": "Riverton Library (invented)",
+      "access": "file",
+      "why": "The adopted rules. It controls when sources differ."
     },
     {
       "id": "guide",
@@ -180,7 +187,10 @@
       "date": "Oct 2026",
       "status": "Older",
       "tier": "4 Guidance",
-      "checked": "Dec 26, 2026"
+      "checked": "Dec 26, 2026",
+      "publisher": "Riverton Library (invented)",
+      "access": "file",
+      "why": "Older, but staff still quote it. It explains the 10-day mistake."
     }
   ],
   "claims": [

@@ -13,6 +13,9 @@
 | `guards` | Named limits, added to a prompt by listing the name in its `guards` |
 | `rule` | Source instructions added to every prompt except the pretest |
 | `formats` | Output instructions for each kind: `pretest`, `infographic`, `deck`, `audio`, `video`, `quiz`, and `comic` or `site` if used. Immersive audio uses `audio` |
+| `agent` | Optional instruction the learner can give an agent: `prompt`, and `limits`, a list of what hasn't been tested or may not work. See below |
+| `time_basis` | What supports each time shown: `learner` for `minutes`, `setup` for `setup_minutes` |
+| `setup_minutes` | Optional time to build and load the notebook. Needs `time_basis.setup` |
 | `source_check` | Prompt that asks the notebook to list and date its sources |
 | `core` | Ordered prompts |
 | `default_exceptions` | Optional reasons for leaving a learning default, by name: `steps`, `time`, `formats`, `recall`, `later_review`. For example `{"formats": "The learner asked for audio only"}`. The checker still shows the departure |
@@ -28,9 +31,11 @@
 | `regression_rules` | Optional extra rules for this pack |
 | `rule_sets` | Optional names of rule sets this pack expects. The checker warns when one isn't loaded |
 
-**Prompt:** `id`, `kind`, `format`, `title`, `minutes`, `core`, `claims`, `guards`, optional `look`. A core prompt also needs `sitting`, `objectives`, `why` and `after`, with an optional `answer`; use `recall: false` when `after` isn't a memory task, and `delay_days` for a later review. A library prompt needs `use_when`.
+**Prompt:** `id`, `kind`, `format`, `title`, `core`, `claims`, `guards`, optional `look` and `minutes`. `minutes` is the learner's own time, shown as approximate; leave it out when nothing supports it. A core prompt also needs `sitting`, `objectives`, `why` and `after`, with an optional `answer`; use `recall: false` when `after` isn't a memory task, and `delay_days` for a later review. A library prompt needs `use_when`.
 
-**Source:** `id`, `short`, `title`, `file`, `url`, `version`, `date`, `status`, `tier`, `checked`, and `page_offset` when the PDF page number differs from the printed one.
+**Source:** `id`, `short`, `title`, `file`, `url`, `version`, `date`, `status`, `tier`, `checked`, and `page_offset` when the PDF page number differs from the printed one. To show it under "Recommended sources", add `why` (one line), `publisher` and `access`: `open`, `sign-in` or `file` (the learner supplies it).
+
+**Agent instruction:** when `agent` is present, the page shows one instruction to copy. `scripts/compose.js` builds it from `agent.prompt`, the source list, fixed working rules, the source check, the core prompts for the chosen audience, the open questions and the output review. Don't repeat those in `agent.prompt`. The prompts stay on each step, folded, for doing it by hand.
 
 **Claim:** `id`, `claim`, `source`, `quote`, and `page` or `section`. Put ` ... ` between parts of a quote that aren't adjacent. Use `pdf_page` when one page breaks the offset.
 

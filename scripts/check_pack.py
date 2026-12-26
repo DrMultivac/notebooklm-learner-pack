@@ -29,6 +29,7 @@ DEFAULTS = {"steps", "time", "formats", "recall", "later_review"}
 FULL_REVIEW = {"audio": ("narration",), "video": ("narration", "screen", "match"), "infographic": ("screen",), "deck": ("screen", "notes"),
                "comic": ("screen",), "site": ("screen", "controls"),
                **dict.fromkeys(("quiz", "flashcards", "report", "mind map", "table"), ("content",))}
+ACCESS = ("open", "sign-in", "file")
 DECISIONS = ("approved", "needs correction", "rejected")
 UNLISTED = "Only outputs listed in pack.json are covered. The checker can't find an output nobody listed, here or in the cloud"
 
@@ -124,6 +125,9 @@ def check_claims(pack, source_dir):
     sources = {s["id"]: s for s in pack["sources"]}
     for s in pack["sources"]:
         errors += [f"Source {s['id']} is missing {key}" for key in ("title", "url", "version", "date", "status", "tier", "checked") if not s.get(key)]
+        if s.get("why"):
+            errors += [f"Recommended source {s['id']} needs a publisher"] * (not s.get("publisher"))
+            errors += [f"Recommended source {s['id']} needs access: {', '.join(ACCESS)}"] * (s.get("access") not in ACCESS)
     for c in pack["claims"]:
         s = sources.get(c["source"])
         if not s or not s.get("file"):
@@ -269,13 +273,28 @@ def check(pack_path, source_dir, extra=()):
     need(pack.get("learner") and objectives, "Name the learner and at least one objective")
     need(core, "Core needs at least one step")
     need({o for p in core for o in p.get("objectives", [])} == objectives, "Core steps and objectives don't match")
-    need(all(p.get("minutes") for p in items), "Every prompt needs estimated minutes")
-    total = sum(p.get("minutes", 0) for p in core)
+    total = sum(p.get("minutes") or 0 for p in core)
+    basis = pack.get("time_basis") if isinstance(pack.get("time_basis"), dict) else {}
+    if any(p.get("minutes") for p in items) and not str(basis.get("learner") or "").strip():
+        warnings.append("Prompts show minutes with nothing to support them. Leave minutes out, or say what supports them in time_basis.learner")
+    need(not pack.get("setup_minutes") or str(basis.get("setup") or "").strip(), "setup_minutes needs time_basis.setup, such as a timed run. Otherwise leave it out")
+    if any(p.get("minutes") for p in core) and not all(p.get("minutes") for p in core):
+        warnings.append("Some core steps have no minutes, so the total is incomplete")
     defaults = design_defaults(core, total, pack["learner"]["minutes_available"])
     reasons = pack.get("default_exceptions", {})
     need(set(reasons) <= DEFAULTS, f"default_exceptions can only name {', '.join(sorted(DEFAULTS))}")
     need(all(p.get("use_when") for p in library), "Every optional prompt needs a use_when line")
     need(len({p["id"] for p in items}) == len(items), "Prompt ids repeat")
+
+    # Agent instruction
+    agent = pack.get("agent")
+    if agent is not None:
+        ok = isinstance(agent, dict) and isinstance(agent.get("prompt"), str) and agent["prompt"].strip()
+        need(ok, "agent needs a prompt as text")
+        limits = agent.get("limits") if isinstance(agent, dict) else None
+        need(isinstance(limits, list) and limits and all(isinstance(x, str) and x.strip() for x in limits), "agent needs limits: say what hasn't been tested or may not work")
+        if not all(s.get("why") for s in pack["sources"]):
+            warnings.append("Some sources have no why line, so the page won't show them as recommended")
 
     # Sources, claims and conflicts
     claims = {c["id"]: c for c in pack["claims"]}
@@ -313,6 +332,10 @@ def check(pack_path, source_dir, extra=()):
         if max(map(len, versions)) > 2600:
             warnings.append(f"{p['id']} is long ({max(map(len, versions))} characters)")
     reading = [(c["title"], c["text"]) for c in pack["conflicts"]] + [(p["id"], " ".join(p.get(k) or "" for k in ("why", "after", "answer", "use_when"))) for p in items] + [(c["id"], c["claim"]) for c in pack["claims"]] + [("review", pack.get("review", {}).get("prompt", ""))]
+    reading += [(f"source {s['id']}", s["why"]) for s in pack["sources"] if s.get("why")]
+    if agent is not None and ok:
+        # The rest of the instruction is built from parts checked above
+        reading += [("agent instruction", agent["prompt"]), ("agent limits", " ".join(map(str, limits or [])))]
     for name, text in reading:
         errors += [f"{name} breaks {r}" for r in rule_errors([dict(r, require=[]) for r in rules], text)]
 
@@ -333,7 +356,7 @@ def check(pack_path, source_dir, extra=()):
     print("NOTE   ", UNLISTED)
     for name, text in notes:
         print("NOTE   ", f"'{name}': {text}. Playback and the review itself aren't checked")
-    print(f"{len(core)} core steps, {total} minutes; {len(library)} optional; {len(claims)} passages; rule sets: {', '.join(applied) or 'none'}; {len(set(errors))} errors")
+    print(f"{len(core)} core steps, {f"about {total} learner minutes" if total else "no learner time given"}; {len(library)} optional; {len(claims)} passages; rule sets: {', '.join(applied) or 'none'}; {len(set(errors))} errors")
     return len(errors)
 
 

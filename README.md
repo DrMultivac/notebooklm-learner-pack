@@ -1,8 +1,8 @@
 # NotebookLM Learner Pack
 
-A Claude skill that turns a topic and its sources into a short learning path for [NotebookLM](https://notebooklm.google.com), now called Gemini Notebook. You get one HTML page with copy-ready prompts in a sensible order, and the passages behind them.
+A Claude skill that turns a topic and its sources into a short learning path for [NotebookLM](https://notebooklm.google.com), now called Gemini Notebook. The agent finds the sources, sets up the notebook and runs the prompts where its tools allow. You also get one HTML page with the sources, the steps, every prompt and the passages behind them.
 
-**Version 2.** The first version made 29 prompts every time. That was too many to start with. Version 2 starts with 3 to 7 steps by default, about an hour or less, and keeps the rest optional. Ask for fewer, more or a single format if that suits you better. See the [changelog](CHANGELOG.md).
+**Version 2.** The first version made 29 prompts every time. That was too many to start with. Version 2 starts with 3 to 7 steps by default and keeps the rest optional. Ask for fewer, more or a single format if that suits you better. See the [changelog](CHANGELOG.md).
 
 > **Companion article:** [How I Turned NotebookLM Into a Lifelong Learning Engine](https://techysurgeon.substack.com/p/how-i-turned-notebooklm-into-a-lifelong) *(Techy Surgeon). It describes version 1.*
 
@@ -10,7 +10,9 @@ A Claude skill that turns a topic and its sources into a short learning path for
 
 - **Objectives** for a named learner
 - **A short core** with a pretest, an overview, a worked example, a quiz and a later review
-- **Estimated minutes** for each step
+- **Recommended sources** with publisher, version, date, status and why each is there
+- **An agent instruction** that carries the sources, limits, prompts and review steps in one copy
+- **Learner time** kept apart from setup time, and left out when nothing supports it
 - **An optional library**, grouped by what you're trying to do
 - **A source list** with versions and dates, and an exact quote for each claim
 - **Open questions** where the sources disagree
@@ -41,7 +43,7 @@ Make a learner pack on this rule for a surgeon who is new to it. They have 45 mi
 Build a comprehensive learner pack on these three papers for our journal club.
 ```
 
-Load your sources into the notebook yourself, then follow the steps on the page. Generated pictures, slides, audio and video can be wrong even when the prompt is right. Check the whole output against the sources before you share it, including the full narration, everything on screen, and whether the two agree.
+The agent tells you which steps it can run with the tools in your session. For the rest, load the sources and copy the prompts yourself. Google's notebook connector can add sources, but its published tools don't generate audio, video or slides, and [Google says](https://developers.google.com/notebook/docs/mcp) it doesn't support Workspace accounts yet. An agent run from start to finish hasn't been tested. See `references/agent-workflow.md`. Generated pictures, slides, audio and video can be wrong even when the prompt is right. Check the whole output against the sources before you share it, including the full narration, everything on screen, and whether the two agree.
 
 ## Examples
 

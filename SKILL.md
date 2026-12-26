@@ -2,23 +2,32 @@
 name: notebooklm-learner-pack
 description: Build a short, source-checked learning path for NotebookLM (Gemini Notebook) on any topic. Use for a learner pack, prompt pack or learner site, or to learn from a new rule, paper or meeting.
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # NotebookLM Learner Pack
 
-Make one HTML page of copy-ready prompts that takes a named learner through a topic in a few short steps. Every prompt rests on passages you checked in the sources.
+Take a named learner through a topic in a few short steps. You find the sources, set up the notebook and run the prompts where your tools allow. You also give the learner one HTML page with the sources, the steps and every prompt, so they can run or adapt any of it by hand. Every prompt rests on passages you checked in the sources.
 
-**Default: 3 to 7 core steps, about an hour or less.** This is a starting point, not a quota. Use fewer or more when the learner needs it or the person asks, and say why. If an older reference file in this folder mentions 24 or 29 fixed slots, ignore that count. If a reference file named below is missing, this page is enough to work from.
+**Default: 3 to 7 core steps that fit the learner's time.** This is a starting point, not a quota. Use fewer or more when the learner needs it or the person asks, and say why. If an older reference file in this folder mentions 24 or 29 fixed slots, ignore that count. If a reference file named below is missing, this page is enough to work from.
 
 NotebookLM is now called Gemini Notebook. Use the name the person uses, and mention the other once.
+
+## Run it for the learner
+
+Do the setup yourself by default. Use the connector, browser or computer tools you have to find, open and add sources, then generate the core outputs. The learner's effort should go to learning, not to copying prompts. Read `references/agent-workflow.md` before you start. It covers which tool to try, what to ask first and the known limits.
+
+- **Check your tools first.** Say which parts you'll run and which the person will. A tool that lists or adds sources isn't a tool that generates audio, video or slides.
+- **Report only what happened.** Name a notebook, source or output as done after you've seen it. If you couldn't run a step, say so and give the prompt.
+- **Keep prompts as the fallback.** They're for a missing tool, or for a learner who wants to change something. If the person asks for prompts only, do that.
+- **Leave the thinking to the learner.** Don't answer pretests, quizzes or recall questions for them.
 
 ## Work in small passes
 
 A wrong fact is quick to fix in one line and slow to fix once it's in thirty prompts. By default:
 
-1. **Facts first.** Do sections 1 and 2, then run `make_pack.py --facts`. For rules, payment, clinical or safety topics, show the person the facts list before you write prompts. If they aren't available or want it all at once, carry on and say the facts haven't been reviewed.
-2. **Core only.** Write and deliver the core with no library. Offer more depth in one line, and name two or three prompts that would suit this learner.
+1. **Facts first.** Do sections 1 and 2, then run `make_pack.py --facts`. Show the person the recommended sources with publisher, version, date and status. For rules, payment, clinical or safety topics, show the facts list too, before you write prompts. If they aren't available or want it all at once, carry on and say the facts haven't been reviewed.
+2. **Core only.** Write and check the core with no library, then load the notebook and generate from it. Offer more depth in one line, and name two or three prompts that would suit this learner.
 3. **More when asked.** Add optional prompts in the group the person needs. If they asked for a comprehensive pack at the start, build it, but still check the facts first.
 
 Skip a pass when the request calls for it. Never skip the source checks.
@@ -36,9 +45,9 @@ Set the default audience from the learner. Don't default to operators.
 
 ## 2. Check the sources before writing prompts
 
-Read the sources. A topic with no sources needs primary documents first; find them, or tell the person what's missing. Don't write rules, numbers or dates from memory.
+Find and open the sources yourself where you can, starting with primary documents. Tell the person which ones you couldn't reach. Don't write rules, numbers or dates from memory.
 
-1. **Inventory.** For each source record the title, version, date, effective date, link, the day you checked it, and whether it's current, older or proposed.
+1. **Inventory.** For each source record the title, publisher, version, date, effective date, link, the day you checked it, and whether it's current, older or proposed. Add one line on why it's recommended. Take these from the document itself, not a search result.
 2. **Rank.** For rules: regulation text as amended, then the rule's explanation, then specifications, then guidance, then commentary. For research: the study itself, then reviews, then news. A lower source can explain a higher one but can't override it.
 3. **Map claims.** For every fact a prompt will rely on, save the claim, the exact quote, and the page or section. If you can't find a passage, remove the claim.
 4. **List conflicts.** Quote both sides and give a status: unresolved, waiting on the publisher, follow the higher source, wording differs, or settled by a named passage. Never settle one by guessing. Don't fill a missing date or definition.
@@ -72,7 +81,7 @@ Start with these defaults too:
 
 - 3 to 7 steps that fit the learner's time
 - At least two formats that do different jobs, not the same content restyled
-- Estimated minutes for the learner, excluding generation time
+- Learner time kept apart from setup time, and either one left out when nothing supports it
 - Something to recall or do without looking after each main step
 - One review on a later day
 
@@ -131,11 +140,11 @@ A correct prompt can still produce a wrong picture, slide, audio or video. In a 
 2. **Match it to the sources.** Confirm the primary sources are still current, then list every spoken or shown number, date, name, heading, label, arrow and claim, with its timestamp or slide. Match each to an exact passage, including the conditions and exceptions that go with it. Label any difference the sources don't settle as unresolved.
 3. **Compare sound and picture.** Flag any scene where the narration and the screen disagree, or where one drops a condition the other states.
 4. **Check what it implies**, such as a gate, an order, a requirement, or an open question told as settled.
-5. **Log what was covered.** List every output when it's made, because the checker can't find one nobody listed. Record the reviewer, date, decision and what was checked in full. List the gaps. Log the file's `--file-id`, or a cloud item's id and fixed version, so a later change shows (see `references/pack-format.md`).
+5. **Log what was covered.** List every output when it's made, by you or by the learner, because the checker can't find one nobody listed. Record the reviewer, date, decision and what was checked in full. List the gaps. Log the file's `--file-id`, or a cloud item's id and fixed version, so a later change shows (see `references/pack-format.md`).
 
 Checking the prompt, a summary, a few still frames or a short clip is not a full review. If you can't play or transcribe the whole output, say which parts you didn't check and call the review partial. Never fill a gap by assuming.
 
-A fresh reader catches more: use a new chat with only the output and the sources, or a person who didn't make it. This is a check, not an extra approval step. Report what you found, and ask the person only when a finding needs their decision or they want to sign off. Keep an output that is unreviewed, partly reviewed or marked "Needs correction" out of the core, and label it that way wherever it appears.
+Generating an output isn't reviewing it, and the agent that made one shouldn't be its only reviewer. A fresh reader catches more: use a new chat with only the output and the sources, or a person who didn't make it. This is a check, not an extra approval step. Report what you found, and ask the person only when a finding needs their decision or they want to sign off. Keep an output that is unreviewed, partly reviewed or marked "Needs correction" out of the core, and label it that way wherever it appears.
 
 **Keep the showcase clean.** Only outputs that passed this full review belong in the set you show learners. When one misleads, make a narrow replacement: keep the idea that worked, change only the wrong words or parts, and review the whole new output. Take the old one out of the showcase and log it as "Rejected" with the name of its replacement. A replacement isn't approved because the original was close.
 
@@ -147,4 +156,4 @@ Rule sets for a topic can live outside this folder as an optional add-on: pass `
 
 ## 8. Deliver
 
-Give the person the page, the source files or links, and a short note with the open conflicts, any default you left and why, and what you didn't test. Don't call the notebook verified; you checked named passages and prompts. Keep the work private unless they ask you to publish it.
+Give the person the notebook if you made one, the page, the source files or links, and a short note with the open conflicts, any default you left and why, and what you didn't test. Say which steps you ran, which they still need to run, and which outputs are unreviewed. Don't call the notebook verified; you checked named passages and prompts. Keep the work private unless they ask you to publish it.

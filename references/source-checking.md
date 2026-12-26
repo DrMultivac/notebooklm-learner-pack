@@ -2,7 +2,7 @@
 
 ## Record each source
 
-Title, version, publication date, effective date, link, date checked, file name, status and rank. Status is current, older or proposed. Keep older text only when some of it still applies, and say which part.
+Title, publisher, version, publication date, effective date, link, date checked, file name, status, rank and why it's recommended. Status is current, older or proposed. Keep older text only when some of it still applies, and say which part.
 
 Watch for consolidated text that lags behind an amendment. A page can be "current as of" yesterday and still omit a change that takes effect next week.
 

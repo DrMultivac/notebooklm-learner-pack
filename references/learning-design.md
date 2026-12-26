@@ -20,7 +20,7 @@ The pack should help one person learn something they can use. More prompts rarel
 
 ## Estimate effort
 
-Count the learner's time: listening, reading, answering and checking. Leave out the wait for the notebook to generate a file, and say so. Label the numbers as estimates.
+Count the learner's time: listening, reading, answering and checking. Keep it apart from setup: finding sources, building, waiting for generation and reviewing. Give a number only when something supports it, such as a finished audio's length or a timed run. Call it approximate, and otherwise leave it out.
 
 ## Evidence
 

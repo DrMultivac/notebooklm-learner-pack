@@ -43,7 +43,7 @@ def fingerprints(pack, source_dir, pack_dir):
         code = [(HERE / "compose.js").read_text(), (HERE / "build_pack.py").read_text(), (HERE.parent / "assets/pack-template.html").read_text()]
         order = [[p["id"] for p in pack["core"]], [[g["need"], [p["id"] for p in g["items"]]] for g in pack.get("library", [])]]
         theme = [hashlib.sha256((pack_dir / pack["theme"][k]).read_bytes()).hexdigest() for k in ("fonts_css", "logo", "hero") if pack["theme"].get(k)]
-        shown = [[s.get(k) for k in ("id", "short", "title", "url", "version", "date", "status", "checked")] for s in pack["sources"]]
+        shown = [[s.get(k) for k in ("id", "short", "title", "url", "version", "date", "status", "checked", "publisher", "why", "access", "file")] for s in pack["sources"]]
         marks["page"] = digest(rest, code, order, theme, shown)
     return marks
 
@@ -58,6 +58,8 @@ def reading_list(pack, todo, total):
     core_use = {c for p, core in items if core for c in p.get("claims", [])}
     compare = lambda c: bool(re.search(LIMITS, c["quote"], re.I)) and not re.search(LIMITS, c["claim"], re.I)
     if facts:
+        lines += ["## Sources", "", "Is each one the right document, from its publisher, and still current?", "", "| Status | Source | Publisher | Version and date | Link | Checked | Why |", "|---|---|---|---|---|---|---|"]
+        lines += ["| " + " | ".join(cell(x or "") for x in (s["status"], s["title"], s.get("publisher"), f"{s['version']}, {s['date']}", s["url"], s["checked"], s.get("why"))) + " |" for s in pack["sources"]] + [""]
         lines += ["## Facts", "", "Does each claim say exactly what its quote says, including who, when and any exception?", "", "| ID | Claim | Exact quote | Where | Look closely |", "|---|---|---|---|---|"]
         for c in sorted(facts, key=lambda c: (not compare(c), c["id"] not in core_use)):
             lines.append(f"| {c['id']} | {cell(c['claim'])} | {cell(c['quote'])} | {cell(short.get(c['source'], c['source']))}, {c.get('page') or c.get('section') or ''} | {'The quote has a limit the claim may leave out' if compare(c) else ''} |")
